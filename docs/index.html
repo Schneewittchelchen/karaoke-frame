@@ -12,71 +12,93 @@
 <meta property="og:url" content="https://schneewittchelchen.github.io/karaoke-frame/">
 <meta property="og:image" content="https://schneewittchelchen.github.io/karaoke-frame/cover.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#16062e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316062e'/%3E%3Cpath d='M6 12h20M6 20h13' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M6 12h11' stroke='%234df3e0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0a0f11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0f11'/%3E%3Cpath d='M6 12h20M6 20h13' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M6 12h11' stroke='%23ffe14d' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="onest.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Karaoke Frame","applicationCategory":"MultimediaApplication","operatingSystem":"macOS, Windows","description":"Turns a song and its lyrics into a word-synced karaoke video.","license":"https://opensource.org/licenses/MIT","url":"https://schneewittchelchen.github.io/karaoke-frame/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <style>
 @font-face { font-family: Onest; src: url(onest.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --night: #16062e; --deep: #0f0420; --line: #3d2260; --text: #f6f1fb; --soft: #c9b9dc; --sung: #4df3e0; }
+:root { --base: #0a0f11; --pane: rgb(8 12 14 / .74); --field: rgb(255 255 255 / .1); --text: #f4f6f7; --soft: rgb(255 255 255 / .8); --sung: #ffe14d; }
 * { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; background: var(--night); color: var(--text); font: 400 1.0625rem/1.6 Onest, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; background: var(--base); color: var(--text); font: 400 1.0625rem/1.6 Onest, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
 a { color: inherit; text-underline-offset: .2em; }
 a:hover { color: var(--sung); }
-:focus-visible { outline: 3px solid var(--sung); outline-offset: 3px; border-radius: 4px; }
-.wrap { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
+:focus-visible { outline: 3px solid var(--sung); outline-offset: 3px; border-radius: .625rem; }
+.wrap { width: min(76rem, 100% - 2.5rem); margin-inline: auto; }
 nav { display: flex; align-items: center; gap: 1.75rem; padding-block: 1.25rem; }
 nav b { margin-right: auto; font-size: 1.125rem; }
 nav a { text-decoration: none; }
-h1, h2 { line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; font-weight: 800; }
-h1 { font-size: clamp(2.5rem, 7vw, 5rem); max-width: 14ch; }
-h1 span { color: var(--sung); }
+h1, h2 { line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; font-weight: 800; }
+h1 { font-size: clamp(2.75rem, 6vw, 4.5rem); }
+h1 span { display: block; width: fit-content; padding-bottom: .14em; margin-bottom: -.14em; color: transparent; background: linear-gradient(90deg, var(--sung) 50%, #fff 50%) 100% 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; animation: sweep 9s linear infinite; }
+h1 span:nth-child(2) { animation-delay: 2s; }
+h1 span:nth-child(3) { animation-delay: 4s; }
+@keyframes sweep { 0%, 4% { background-position: 100% 0; } 24%, 100% { background-position: 0 0; } }
 h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); }
 h3 { font-size: 1.125rem; }
-.hero { padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(2.5rem, 5vw, 4rem); }
-.hero p { max-width: 38rem; margin-top: 1.5rem; font-size: 1.25rem; color: var(--soft); }
+.pane { background: var(--pane); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); border-radius: 1.25rem; padding: clamp(1.25rem, 3vw, 2.5rem); }
+.hero { display: grid; gap: 2.5rem; align-items: center; padding-block: clamp(2rem, 5vw, 4rem); }
+.hero > * { min-width: 0; }
+.hero p { max-width: 30rem; margin-top: 1.5rem; font-size: 1.125rem; color: var(--soft); }
 .go { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
-.btn { padding: .8rem 1.5rem; border-radius: 99px; font-weight: 650; text-decoration: none; border: 2px solid var(--line); }
-.btn:hover { border-color: var(--sung); }
-.btn.main { background: var(--sung); border-color: var(--sung); color: #0f0420; }
-.btn.main:hover { background: #fff; border-color: #fff; color: #0f0420; }
-img { display: block; width: 100%; height: auto; border-radius: clamp(8px, 1.2vw, 16px); }
-section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
-.split { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+.btn { padding: .8rem 1.4rem; border-radius: .625rem; font-weight: 600; text-decoration: none; background: var(--pane); }
+.btn:hover { background: rgb(8 12 14 / .95); color: var(--text); }
+.btn.main { background: var(--sung); color: #141414; }
+.btn.main:hover { background: #fff; color: #141414; }
+.look { padding: clamp(.75rem, 1.5vw, 1.25rem); }
+#video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: .625rem; background: #000; }
+#looks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem .6rem; margin-top: 1rem; }
+#looks button { all: unset; cursor: pointer; font-size: .75rem; line-height: 1.4; color: rgb(255 255 255 / .75); overflow: hidden; padding: 4px; margin: -4px; }
+#looks button:focus-visible { outline: 3px solid var(--sung); border-radius: .625rem; }
+#looks canvas { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: .5rem; margin-bottom: .4rem; outline: 2px solid transparent; outline-offset: 1px; }
+#looks button:hover canvas { outline-color: rgb(255 255 255 / .4); }
+#looks [aria-pressed=true] { color: #fff; font-weight: 600; }
+#looks [aria-pressed=true] canvas { outline-color: #fff; }
+img { display: block; width: 100%; height: auto; border-radius: .75rem; }
+section { margin-block: clamp(1.25rem, 3vw, 2.5rem); scroll-margin-top: 1rem; }
+.split { display: grid; gap: clamp(2rem, 4vw, 3.5rem); align-items: center; }
 ol { list-style: none; padding: 0; counter-reset: s; margin-top: 2rem; display: grid; gap: 1.5rem; }
 ol li { counter-increment: s; display: grid; grid-template-columns: 2.25rem 1fr; }
 ol li::before { content: counter(s); font-weight: 800; color: var(--sung); }
 li p, dd, .note { color: var(--soft); }
-.band { background: var(--deep); }
-dl { margin-top: 2.5rem; display: grid; gap: 2rem clamp(2rem, 5vw, 4rem); }
+dl { margin-top: 2rem; display: grid; gap: 1.75rem clamp(2rem, 5vw, 4rem); }
 dt { font-weight: 700; }
+dd { margin: 0; }
 .two { display: grid; gap: 1.5rem; margin-top: 2rem; }
 .two > * { min-width: 0; }
-pre { margin-top: .75rem; padding: 1.1rem 1.25rem; overflow-x: auto; background: var(--night); border: 1px solid var(--line); border-radius: 12px; font: .9rem/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+pre { margin-top: .75rem; padding: 1.1rem 1.25rem; overflow-x: auto; background: var(--field); border-radius: .625rem; font: .9rem/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .note { margin-top: 1.5rem; max-width: 44rem; }
-details { border-bottom: 1px solid var(--line); padding-block: 1.1rem; max-width: 48rem; }
-summary { cursor: pointer; font-weight: 650; }
-details p { margin-top: .6rem; color: var(--soft); }
-footer { border-top: 1px solid var(--line); padding-block: 2rem; color: var(--soft); display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
-@media (min-width: 52rem) {
+details { background: var(--field); border-radius: .625rem; padding: .9rem 1.1rem; margin-top: .6rem; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin-top: .6rem; color: var(--soft); max-width: 44rem; }
+footer { padding-block: 1rem 2.5rem; display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
+@media (min-width: 60rem) {
+  .hero { grid-template-columns: 1fr 1.15fr; gap: 3.5rem; min-height: calc(100dvh - 5rem); }
   .split { grid-template-columns: 5fr 7fr; }
   dl, .two { grid-template-columns: 1fr 1fr; }
 }
-@media (max-width: 30rem) { nav a.opt { display: none; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (max-width: 30rem) { nav a.opt { display: none; } #looks { align-items: start; } #looks button { font-size: .625rem; letter-spacing: -.01em; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } h1 span { animation: none; background-position: 0 0; } }
 </style>
 </head>
 <body>
+<canvas id="stage" width="640" height="400" aria-hidden="true"></canvas>
 <nav class="wrap" aria-label="Main"><b>Karaoke Frame</b><a class="opt" href="#how">How it works</a><a href="#install">Install</a><a href="https://github.com/Schneewittchelchen/karaoke-frame">GitHub</a></nav>
 <main>
   <header class="wrap hero">
-    <h1><span>Turn any song into</span> a karaoke video</h1>
-    <p>Karaoke Frame removes the vocals, times every word of your lyrics and exports a finished MP4. It is free, open source and runs on your own computer.</p>
-    <div class="go"><a class="btn main" href="#install">Install for Mac or Windows</a><a class="btn" href="https://github.com/Schneewittchelchen/karaoke-frame">View on GitHub</a></div>
+    <div>
+      <h1><span>Add a song.</span> <span>Add the lyrics.</span> <span>Sing along.</span></h1>
+      <p>Karaoke Frame removes the vocals, times every word and turns it into your karaoke video. Free, open source and on your own computer.</p>
+      <div class="go"><a class="btn main" href="#install">Install for Mac or Windows</a><a class="btn" href="https://github.com/Schneewittchelchen/karaoke-frame">View on GitHub</a></div>
+    </div>
+    <div class="pane look">
+      <canvas id="video" width="960" height="540" role="img" aria-label="Karaoke video preview in the chosen template"></canvas>
+      <div id="looks" role="group" aria-label="Template"></div>
+    </div>
   </header>
-  <div class="wrap"><img src="editor.jpg" width="2160" height="1215" alt="The Karaoke Frame editor with video preview, templates and a timeline that shows every word" fetchpriority="high"></div>
 
-  <section id="how" class="wrap split">
+  <section id="how" class="wrap pane split">
     <div>
       <h2>From song to video in three steps</h2>
       <ol>
@@ -88,7 +110,7 @@ footer { border-top: 1px solid var(--line); padding-block: 2rem; color: var(--so
     <img src="start.jpg" width="2160" height="1215" loading="lazy" alt="Start screen with fields for the song, the lyrics and the template">
   </section>
 
-  <section class="band"><div class="wrap">
+  <section class="wrap pane">
     <h2>Made for singing along</h2>
     <dl>
       <div><dt>You see when to come in</dt><dd>A line runs towards the first word after a break. In long breaks, three dots count you in.</dd></div>
@@ -98,9 +120,9 @@ footer { border-top: 1px solid var(--line); padding-block: 2rem; color: var(--so
       <div><dt>Timing you can fix</dt><dd>Drag words on the timeline, or tap along with the space bar.</dd></div>
       <div><dt>Stays on your computer</dt><dd>No account, no upload, no subscription. After setup it works offline.</dd></div>
     </dl>
-  </div></section>
+  </section>
 
-  <section id="install" class="wrap">
+  <section id="install" class="wrap pane">
     <h2>Install</h2>
     <div class="two">
       <div><h3>Mac with Apple silicon</h3><pre tabindex="0">brew install git node python ffmpeg</pre></div>
@@ -119,16 +141,54 @@ npm start</pre>
     <p class="note">Setup downloads about 5 GB of audio models once. Then open <b>http://127.0.0.1:3000</b>. The <a href="https://github.com/Schneewittchelchen/karaoke-frame#readme">README</a> has more details and help with common problems.</p>
   </section>
 
-  <section class="band"><div class="wrap">
+  <section class="wrap pane">
     <h2 style="margin-bottom:1.5rem">Questions</h2>
     <details><summary>What does it cost?</summary><p>Nothing. The code is under the MIT licence. The AI models have their own licences, and one of them (MMS_FA, for languages other than English) is for non-commercial use only.</p></details>
     <details><summary>How long does a song take?</summary><p>About six minutes for a four-minute song on an M4 Mac in the best quality. A Windows PC without an NVIDIA card is much slower, but there is a fast mode.</p></details>
     <details><summary>How accurate is the timing?</summary><p>Clear vocals usually need little or no correction. Screams and voices that overlap are harder. Words the app is unsure about are marked in orange.</p></details>
-    <details><summary>Is the app in English?</summary><p>The interface is in German for now. It handles songs in English and German, and offers French, Spanish and Italian too.</p></details>
+    <details><summary>Which languages does it support?</summary><p>The interface is in English and German. Songs have been tested in English and German; French, Spanish and Italian can be selected too.</p></details>
     <details><summary>Does it run well on Windows?</summary><p>Windows support is new, as the app was developed on a Mac. If something does not work, please <a href="https://github.com/Schneewittchelchen/karaoke-frame/issues">open an issue</a>.</p></details>
     <details><summary>May I publish the videos?</summary><p>Only for songs you have the rights to.</p></details>
-  </div></section>
+  </section>
 </main>
 <footer class="wrap"><span>Karaoke Frame, MIT licence</span><a href="https://github.com/Schneewittchelchen/karaoke-frame">Source code</a><a href="https://github.com/Schneewittchelchen/karaoke-frame/issues">Report a problem</a></footer>
+<script type="module">
+// Same renderer as in the app: background, preview and templates are drawn live
+import { TEMPLATES } from './tool/design.mjs'
+import { createRenderer } from './tool/renderer.mjs'
+const names = { schwarz: 'Black', weiss: 'White', klassik: 'Classic', plakat: 'Poster', marker: 'Marker', kino: 'Cinema', synthwave: 'Synthwave', nacht: 'Night', meer: 'Sea', greenscreen: 'Green screen' }
+const words = 'This is your song Just sing along'.split(' ').map((text, i) => ({ text, start: 1 + i * .55, end: 1.5 + i * .55, score: 1 }))
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+const make = () => createRenderer((width, height) => Object.assign(document.createElement('canvas'), { width, height }))
+const stage = document.querySelector('#stage'), video = document.querySelector('#video'), looks = document.querySelector('#looks')
+const sea = TEMPLATES.find(x => x.id === 'meer').design
+const back = make(), main = make(), small = make()
+const draw = (paint, c, t, design) => paint(c.getContext('2d'), c.width, c.height, t, { words, lineStarts: [0, 4], duration: 60, title: '', design })
+let design = TEMPLATES.find(x => x.id === 'synthwave').design
+for (const x of TEMPLATES) {
+  const b = document.createElement('button'), c = Object.assign(document.createElement('canvas'), { width: 320, height: 180 })
+  b.type = 'button'
+  b.setAttribute('aria-pressed', x.design === design)
+  b.append(c, names[x.id])
+  b.onclick = () => {
+    design = x.design
+    for (const o of looks.children) o.setAttribute('aria-pressed', o === b)
+    if (still) draw(main, video, 2.9, design)
+  }
+  looks.append(b)
+  draw(small, c, 2.4, x.design)
+}
+let last = -1
+function frame(now) {
+  const t = now / 1000
+  if (last < 0 || t - last >= 1 / 12) {
+    last = t
+    back.background(stage.getContext('2d'), stage.width, stage.height, still ? 8 : t * .6 + 8, { ...sea, energy: .4 }, .5)
+  }
+  if (video.getBoundingClientRect().bottom > 0 || still) draw(main, video, still ? 2.9 : .6 + t % 5.4, design)
+  if (!still) requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
 </body>
 </html>

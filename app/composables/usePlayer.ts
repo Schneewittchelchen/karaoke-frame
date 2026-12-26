@@ -12,7 +12,7 @@ export function usePlayer() {
     guide.connect(ctx.destination)
     buffers = await Promise.all(['instrumental', 'vocals'].map(async (n) => {
       const r = await fetch(`/api/projects/${id}/file/${n}.flac`)
-      if (!r.ok) throw new Error('Audio konnte nicht geladen werden')
+      if (!r.ok) throw new Error(t('Audio konnte nicht geladen werden'))
       return ctx!.decodeAudioData(await r.arrayBuffer())
     }))
     duration = buffers[0]!.duration

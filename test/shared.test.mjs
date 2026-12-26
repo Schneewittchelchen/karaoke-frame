@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { EN } from '../shared/en.mjs';
 import { parseLyrics, guessLang, cleanLineStarts, splitLong } from '../shared/lyrics.mjs';
 import { cleanDesign, contrast, DEFAULT_DESIGN, TEMPLATES } from '../shared/design.mjs';
 import { setWord, shiftRange, tapWord, validWords } from '../shared/timing.mjs';
@@ -95,4 +98,14 @@ test('Zweitstimme steht gleichzeitig mit dem Hauptgesang im Bild', () => {
     assert.ok(at(6.2).get('haupt0 haupt1') > 0.5 && at(6.2).get('echo0 echo1') > 0.5, `${layout} ${position}`);
     assert.ok(!at(8).get('echo0 echo1'));
   }
+});
+test('Jeder sichtbare Text hat eine englische Fassung', () => {
+  const read = dir => readdirSync(dir, { withFileTypes: true }).flatMap(f => f.isDirectory() ? read(path.join(dir, f.name)) : [readFileSync(path.join(dir, f.name), 'utf8')]);
+  const app = read('app').join('\n'), server = read('server').join('\n');
+  const keys = [...app.matchAll(/\bt\('([^']+)'/g), ...app.matchAll(/\|\| '([^']+)'\)/g), ...server.matchAll(/message: '([^']+)'/g), ...server.matchAll(/throw new Error\('([^']+)'\)/g)].map(m => m[1]);
+  assert.ok(keys.length > 80);
+  assert.deepEqual([...new Set([...keys, ...TEMPLATES.map(x => x.name)])].filter(k => !(k in EN)), []);
+});
+test('Die Website nutzt denselben Renderer wie die App', () => {
+  for (const f of ['design', 'renderer', 'timing']) assert.equal(readFileSync(`docs/tool/${f}.mjs`, 'utf8'), readFileSync(`shared/${f}.mjs`, 'utf8'), `cp shared/${f}.mjs docs/tool/`);
 });

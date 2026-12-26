@@ -15,9 +15,9 @@ Free, open source karaoke video maker. Add a song and its lyrics, and get a vide
 - Editor with timeline, tap-along timing and undo
 - Exports MP4 in 1080p at 30 fps
 
-![The editor with preview, templates and word timeline](docs/editor.jpg)
+![The editor with video preview and templates](docs/editor.jpg)
 
-The interface is in German. It has been tested with English and German songs.
+The interface is in English and German; switch at the top right of the start page. It has been tested with English and German songs.
 
 ## Install
 
@@ -74,7 +74,7 @@ The models are too large for Git and are **not** in this repository. `npm run se
 |---|---|
 | Mac with Apple silicon | Built-in GPU |
 | Windows with an NVIDIA card | NVIDIA GPU, detected during setup |
-| Windows without an NVIDIA card | Processor. This is much slower, so start with the mode **Schnell** |
+| Windows without an NVIDIA card | Processor. This is much slower, so start with the mode **Fast** |
 
 Karaoke Frame was developed on a Mac. Windows support is new, so please open an issue if something does not work.
 
@@ -86,16 +86,16 @@ npm start
 
 Open <http://127.0.0.1:3000>, then:
 
-1. Choose an audio file, paste the lyrics and click **Karaoke-Video erstellen**.
+1. Choose an audio file, paste the lyrics and click **Create karaoke video**.
 2. Wait for the analysis. On an M4, a four-minute song takes about six minutes in the best quality.
-3. Pick a template, correct single words if needed and click **Video rendern**.
-4. Click **Video herunterladen**.
+3. Pick a template, correct single words if needed and click **Render video**.
+4. Click **Download video**.
 
 Tips:
 
 - One lyric line per row. Section marks such as `[Chorus]` are ignored.
 - Put ad-libs in brackets after the lead line: `I'm going home (going home)`.
-- Words the recognition was unsure about are orange. Select a line and use **Einklopfen** to tap its timing with the space bar.
+- Words the recognition was unsure about are orange. Select a line and use **Tap along** to tap its timing with the space bar.
 
 ## Problems
 
@@ -104,7 +104,7 @@ Tips:
 | `ffmpeg is missing` or `Python 3 is missing` | Do step 1, open a new terminal and run `npm run setup` again |
 | Windows: `npm.ps1 cannot be loaded` | Use the Command Prompt (`cmd`) instead of PowerShell |
 | Port 3000 is in use | Mac: `PORT=3001 npm start`. Windows: `set PORT=3001`, then `npm start` |
-| The computer gets slow during the analysis | Close programs that need a lot of memory, or choose **Schnell** |
+| The computer gets slow during the analysis | Close programs that need a lot of memory, or choose **Fast** |
 | Page stays blank after an update | Restart `npm start` and reload the page |
 
 To remove Karaoke Frame, delete the project folder.

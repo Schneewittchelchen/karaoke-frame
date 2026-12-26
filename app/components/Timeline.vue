@@ -95,7 +95,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 </script>
 
 <template>
-  <canvas ref="el" class="block w-full touch-none" :style="{ height: H + 'px' }" aria-label="Zeitleiste mit Wörtern"
+  <canvas ref="el" class="block w-full touch-none" :style="{ height: H + 'px' }" :aria-label="t('Zeitleiste mit Wörtern')"
     @pointerdown="down" @pointermove="move" @pointerup="drag = null" @pointercancel="drag = null"
     @wheel.prevent="emit('seek', time() + ($event.deltaX || $event.deltaY) / PX)" />
 </template>

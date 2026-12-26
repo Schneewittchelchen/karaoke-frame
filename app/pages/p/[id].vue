@@ -16,7 +16,7 @@ const GROUPS: any = [
   ['Ausrichtung', 'align', ALIGNS, ['Links', 'Zentriert']],
   ['Einfärben', 'effect', EFFECTS, ['Fließend', 'Wortweise', 'Kasten']],
 ]
-const activeTemplate = computed(() => TEMPLATES.find((t: any) => JSON.stringify(t.design) === JSON.stringify(cleanDesign(p.value?.design)))?.id)
+const activeTemplate = computed(() => TEMPLATES.find((x: any) => JSON.stringify(x.design) === JSON.stringify(cleanDesign(p.value?.design)))?.id)
 const STEPS = [['separate', 'Gesang trennen'], ['listen', 'Gesang verstehen'], ['align', 'Wörter einpassen']]
 const HINTS: any = { queued: 'Wartet, bis der vorherige Song fertig ist.', separate: 'Gesang und Instrumental werden getrennt.', listen: 'Ein zweites Modell hört mit und merkt sich, wann was gesungen wird.', align: 'Jedes Wort bekommt seinen Zeitpunkt.' }
 const stepAt = computed(() => STEPS.findIndex(s => s[0] === job.value?.step))
@@ -100,7 +100,7 @@ async function send(body: any) {
     p.value.rev = r.rev
     if (saving.value === 'Läuft') saving.value = 'Gespeichert'
     return true
-  } catch (e: any) { saving.value = 'Nicht gespeichert'; error.value = e.data?.message || 'Speichern fehlgeschlagen'; return false }
+  } catch (e: any) { saving.value = 'Nicht gespeichert'; error.value = t(e.data?.message || 'Speichern fehlgeschlagen'); return false }
 }
 const edit = (fn: () => void) => { snapshot(); fn(); changed() }
 const nudge = (d: number) => edit(() => { const e = echoes.value[selEcho.value]; if (e) return shiftRange(p.value.echo, e.from, e.to, d, p.value.duration); const l = lines.value[selLine.value]; if (l) shiftRange(p.value.words, l.from, l.to, d, p.value.duration) })
@@ -155,14 +155,14 @@ const keyup = (e: KeyboardEvent) => { if (e.code === 'Space' && (e.target as HTM
 async function render() {
   error.value = ''
   if (!await flush()) return
-  try { await $fetch(`/api/projects/${id}/render`, { method: 'POST' }) } catch (e: any) { error.value = e.data?.message || 'Start fehlgeschlagen' }
+  try { await $fetch(`/api/projects/${id}/render`, { method: 'POST' }) } catch (e: any) { error.value = t(e.data?.message || 'Start fehlgeschlagen') }
   clearTimeout(poll)
   refresh()
 }
 const cancelRender = () => $fetch(`/api/projects/${id}/render`, { method: 'DELETE' })
 async function retry(quality?: string) {
   if (!await flush()) return
-  try { await $fetch(`/api/projects/${id}/retry`, { method: 'POST', body: { quality } }) } catch (e: any) { error.value = e.data?.message || 'Start fehlgeschlagen'; return }
+  try { await $fetch(`/api/projects/${id}/retry`, { method: 'POST', body: { quality } }) } catch (e: any) { error.value = t(e.data?.message || 'Start fehlgeschlagen'); return }
   location.reload()
 }
 
@@ -183,73 +183,73 @@ onBeforeUnmount(() => {
     <canvas ref="glow" width="64" height="36" class="pointer-events-none fixed inset-0 size-full scale-125 opacity-70 blur-2xl" aria-hidden="true" />
 
     <header class="relative flex flex-wrap items-center gap-3 px-4 pt-3 pb-2 lg:px-5">
-      <NuxtLink to="/" class="btn btn-ghost btn-sm btn-circle" aria-label="Alle Songs"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg></NuxtLink>
+      <NuxtLink to="/" class="btn btn-ghost btn-sm btn-circle" :aria-label="t('Alle Songs')"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg></NuxtLink>
       <h1 v-if="p" class="min-w-0 flex-1 truncate font-bold">{{ p.title }}<span v-if="p.artist" class="ml-2 font-normal text-white/70">{{ p.artist }}</span></h1>
       <template v-if="p?.status === 'ready'">
-        <span class="text-sm text-white/70" aria-live="polite">{{ saving === 'Läuft' ? 'Speichert' : saving }}</span>
-        <button class="btn btn-ghost btn-sm btn-circle" aria-label="Rückgängig" title="Rückgängig (Cmd+Z)" :disabled="!history.length || tap !== null" @click="undo"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" /></svg></button>
-        <a v-if="p.video && !rendering" class="btn btn-sm rounded-full bg-white! px-5 text-black!" :href="`/api/projects/${id}/file/karaoke.mp4?download`" download>Video herunterladen</a>
-        <span v-if="p.video && stale && !rendering" class="text-sm text-white/70">Letzte Änderungen fehlen im Video</span>
-        <button v-if="!rendering" class="btn btn-primary btn-sm rounded-full px-5" @click="render">{{ p.video ? 'Neu rendern' : 'Video rendern' }}</button>
+        <span class="text-sm text-white/70" aria-live="polite">{{ t(saving) }}</span>
+        <button class="btn btn-ghost btn-sm btn-circle" :aria-label="t('Rückgängig')" :title="t('Rückgängig (Cmd+Z)')" :disabled="!history.length || tap !== null" @click="undo"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" /></svg></button>
+        <a v-if="p.video && !rendering" class="btn btn-sm rounded-full bg-white! px-5 text-black!" :href="`/api/projects/${id}/file/karaoke.mp4?download`" download>{{ t('Video herunterladen') }}</a>
+        <span v-if="p.video && stale && !rendering" class="text-sm text-white/70">{{ t('Letzte Änderungen fehlen im Video') }}</span>
+        <button v-if="!rendering" class="btn btn-primary btn-sm rounded-full px-5" @click="render">{{ p.video ? t('Neu rendern') : t('Video rendern') }}</button>
         <div v-else class="flex items-center gap-3">
           <progress class="progress progress-primary w-32" :value="job.pct * 100" max="100" />
           <span class="w-10 text-sm tabular-nums">{{ Math.round(job.pct * 100) }} %</span>
-          <button class="btn btn-ghost btn-sm" @click="cancelRender">Abbrechen</button>
+          <button class="btn btn-ghost btn-sm" @click="cancelRender">{{ t('Abbrechen') }}</button>
         </div>
       </template>
     </header>
 
-    <div v-if="error || p?.renderError" role="alert" class="alert alert-error relative mx-5 mb-2">{{ error || `Rendern fehlgeschlagen: ${p.renderError}` }}</div>
+    <div v-if="error || p?.renderError" role="alert" class="alert alert-error relative mx-5 mb-2">{{ error ? t(error) : t('Rendern fehlgeschlagen: {0}', t(p.renderError)) }}</div>
     <div v-if="p?.notice" role="status" class="alert alert-warning relative mx-5 mb-2">{{ p.notice }}</div>
 
     <section v-if="p && p.status !== 'ready'" class="relative mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-5 pb-24">
       <template v-if="p.status === 'processing'">
         <ol class="space-y-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
-          <li v-for="(s, i) in STEPS" :key="s[0]" class="transition-colors duration-500" :class="i < stepAt ? 'text-primary/50' : i === stepAt ? 'text-primary' : 'text-white/30'">{{ s[1] }}</li>
+          <li v-for="(s, i) in STEPS" :key="s[0]" class="transition-colors duration-500" :class="i < stepAt ? 'text-primary/50' : i === stepAt ? 'text-primary' : 'text-white/30'">{{ t(s[1]) }}</li>
         </ol>
         <progress v-if="job?.step === 'listen'" class="progress progress-primary mt-10 w-full" />
         <progress v-else class="progress progress-primary mt-10 w-full" :value="(job?.pct || 0) * 100" max="100" />
-        <p class="mt-4 text-white/70">{{ HINTS[job?.step] }}</p>
+        <p class="mt-4 text-white/70">{{ job ? t(HINTS[job.step]) : '' }}</p>
       </template>
       <template v-else-if="p.status === 'error'">
-        <h2 class="text-4xl font-extrabold tracking-tight">Das hat nicht geklappt</h2>
-        <p class="mt-3 text-white/75">{{ p.error }}</p>
-        <button class="btn btn-primary mt-6 self-start rounded-full px-6" @click="retry()">Nochmal versuchen</button>
-        <NuxtLink to="/" class="btn btn-ghost mt-2 self-start rounded-full px-6">Anderen Song hochladen</NuxtLink>
+        <h2 class="text-4xl font-extrabold tracking-tight">{{ t('Das hat nicht geklappt') }}</h2>
+        <p class="mt-3 text-white/75">{{ t(p.error) }}</p>
+        <button class="btn btn-primary mt-6 self-start rounded-full px-6" @click="retry()">{{ t('Nochmal versuchen') }}</button>
+        <NuxtLink to="/" class="btn btn-ghost mt-2 self-start rounded-full px-6">{{ t('Anderen Song hochladen') }}</NuxtLink>
       </template>
-      <p v-else>Zu diesem Song fehlt die Audiodatei. Bitte lege ihn neu an.</p>
+      <p v-else>{{ t('Zu diesem Song fehlt die Audiodatei. Bitte lege ihn neu an.') }}</p>
     </section>
 
     <template v-if="p?.status === 'ready'">
       <div class="relative grid min-h-0 flex-1 gap-4 px-4 lg:grid-cols-[minmax(0,1fr)_21rem] lg:px-5">
         <div class="grid min-h-0 min-w-0 place-items-center lg:[container-type:size]">
-          <canvas ref="screen" width="1280" height="720" class="block aspect-video w-full cursor-pointer rounded-2xl shadow-2xl shadow-black/60 lg:w-[min(100cqw,177.7cqh)]" aria-label="Vorschau, klicken für Wiedergabe" @click="toggle" />
+          <canvas ref="screen" width="1280" height="720" class="block aspect-video w-full cursor-pointer rounded-2xl shadow-2xl shadow-black/60 lg:w-[min(100cqw,177.7cqh)]" :aria-label="t('Vorschau, klicken für Wiedergabe')" @click="toggle" />
         </div>
 
         <aside class="pane flex min-h-0 flex-col rounded-box">
           <div role="tablist" class="m-3 mb-0 grid grid-cols-2 rounded-full bg-black/30 p-1 text-sm font-semibold">
-            <button v-for="x in [['look', 'Look'], ['text', 'Text']]" :key="x[0]" role="tab" :aria-selected="tab === x[0]" class="rounded-full py-1.5 transition-colors" :class="tab === x[0] ? 'bg-white text-black' : 'text-white/75 hover:text-white'" @click="tab = x[0]!">{{ x[1] }}</button>
+            <button v-for="x in [['look', 'Look'], ['text', 'Text']]" :key="x[0]" role="tab" :aria-selected="tab === x[0]" class="rounded-full py-1.5 transition-colors" :class="tab === x[0] ? 'bg-white text-black' : 'text-white/75 hover:text-white'" @click="tab = x[0]!">{{ t(x[1]) }}</button>
           </div>
           <div v-if="tab === 'look'" class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 text-sm">
-            <TemplatePicker class="grid-cols-3" :active="activeTemplate" @pick="t => edit(() => p.design = cleanDesign(t.design))" />
+            <TemplatePicker class="grid-cols-3" :active="activeTemplate" @pick="x => edit(() => p.design = cleanDesign(x.design))" />
             <div v-for="g in GROUPS" :key="g[1]">
-              <h2 class="mb-2 font-semibold">{{ g[0] }}</h2>
-              <div class="flex gap-1.5" role="group" :aria-label="g[0]">
-                <button v-for="(v, i) in g[2]" :key="v" class="flex-1 rounded-field py-2 text-xs font-medium transition-colors" :class="p.design[g[1]] === v ? 'bg-primary text-primary-content' : 'bg-white/10 hover:bg-white/20'" :aria-pressed="p.design[g[1]] === v" @click="edit(() => p.design[g[1]] = v)">{{ g[3][i] }}</button>
+              <h2 class="mb-2 font-semibold">{{ t(g[0]) }}</h2>
+              <div class="flex gap-1.5" role="group" :aria-label="t(g[0])">
+                <button v-for="(v, i) in g[2]" :key="v" class="flex-1 rounded-field py-2 text-xs font-medium transition-colors" :class="p.design[g[1]] === v ? 'bg-primary text-primary-content' : 'bg-white/10 hover:bg-white/20'" :aria-pressed="p.design[g[1]] === v" @click="edit(() => p.design[g[1]] = v)">{{ t(g[3][i]) }}</button>
               </div>
             </div>
             <div>
-              <h2 class="mb-2 font-semibold">Hintergrund</h2>
-              <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Hintergrund">
-                <button v-for="m in MOTIFS" :key="m" class="truncate rounded-field px-1 py-2 text-xs font-medium transition-colors" :class="p.design.motif === m ? 'bg-primary text-primary-content' : 'bg-white/10 hover:bg-white/20'" :aria-pressed="p.design.motif === m" @click="edit(() => p.design.motif = m)">{{ MOTIF_NAMES[m] }}</button>
+              <h2 class="mb-2 font-semibold">{{ t('Hintergrund') }}</h2>
+              <div class="grid grid-cols-4 gap-1.5" role="group" :aria-label="t('Hintergrund')">
+                <button v-for="m in MOTIFS" :key="m" class="truncate rounded-field px-1 py-2 text-xs font-medium transition-colors" :class="p.design.motif === m ? 'bg-primary text-primary-content' : 'bg-white/10 hover:bg-white/20'" :aria-pressed="p.design.motif === m" @click="edit(() => p.design.motif = m)">{{ t(MOTIF_NAMES[m]) }}</button>
               </div>
             </div>
-            <select class="select w-full text-base" :style="{ fontFamily: p.design.font }" :value="p.design.font" aria-label="Schrift" @change="edit(() => p.design.font = ($event.target as HTMLSelectElement).value)"><option v-for="f in FONTS" :key="f">{{ f }}</option></select>
+            <select class="select w-full text-base" :style="{ fontFamily: p.design.font }" :value="p.design.font" :aria-label="t('Schrift')" @change="edit(() => p.design.font = ($event.target as HTMLSelectElement).value)"><option v-for="f in FONTS" :key="f">{{ f }}</option></select>
             <div class="flex justify-between">
               <label v-for="c in [['unsung', 'Text'], ['sung', 'Gesungen'], ['bg', 'Hintergrund']]" :key="c[0]" class="flex cursor-pointer items-center gap-2">
-                <span class="relative size-7 overflow-hidden rounded-full ring-2 ring-white/25" :style="{ background: getColor(c[0]!) }"><input type="color" class="absolute inset-0 size-full cursor-pointer opacity-0" :value="getColor(c[0]!)" @change="setColor(c[0]!, ($event.target as HTMLInputElement).value)"></span>{{ c[1] }}</label>
+                <span class="relative size-7 overflow-hidden rounded-full ring-2 ring-white/25" :style="{ background: getColor(c[0]!) }"><input type="color" class="absolute inset-0 size-full cursor-pointer opacity-0" :value="getColor(c[0]!)" @change="setColor(c[0]!, ($event.target as HTMLInputElement).value)"></span>{{ t(c[1]) }}</label>
             </div>
-            <label><span class="flex justify-between"><span>Originalgesang im Video</span><span class="tabular-nums">{{ Math.round(p.guide * 100) }} %</span></span>
+            <label><span class="flex justify-between"><span>{{ t('Originalgesang im Video') }}</span><span class="tabular-nums">{{ Math.round(p.guide * 100) }} %</span></span>
               <input v-model.number="p.guide" type="range" class="range range-primary range-xs mt-3 w-full" min="0" max="1" step="0.05" :disabled="tap !== null" @input="player.setGuide(p.guide); changed()"></label>
           </div>
           <ol v-else class="max-h-96 min-h-0 flex-1 overflow-y-auto p-3 lg:max-h-none">
@@ -257,7 +257,7 @@ onBeforeUnmount(() => {
               <button class="flex w-full gap-3 rounded-field px-3 py-2 text-left transition-colors hover:bg-white/10" :class="{ 'bg-white/10': i === selLine && selEcho < 0, 'font-semibold text-primary': i === current }" @click="goLine(l)">
                 <span class="shrink-0 pt-0.5 text-xs tabular-nums opacity-70">{{ clock(l.start) }}</span><span class="min-w-0 break-words">{{ lineText(l) }}</span>
               </button>
-              <button v-for="e in echoesOf(i)" :key="e.k" class="flex w-full gap-3 rounded-field py-1.5 pr-3 pl-8 text-left text-sm transition-colors hover:bg-white/10" :class="{ 'bg-white/10': e.k === selEcho, 'text-primary': now >= e.start && now < e.end }" title="Zweitstimme" @click="goEcho(e)">
+              <button v-for="e in echoesOf(i)" :key="e.k" class="flex w-full gap-3 rounded-field py-1.5 pr-3 pl-8 text-left text-sm transition-colors hover:bg-white/10" :class="{ 'bg-white/10': e.k === selEcho, 'text-primary': now >= e.start && now < e.end }" :title="t('Zweitstimme')" @click="goEcho(e)">
                 <span class="shrink-0 pt-0.5 text-xs tabular-nums opacity-70">{{ clock(e.start) }}</span><span class="min-w-0 break-words">{{ lineText(e, p.echo) }}</span>
               </button>
             </li>
@@ -265,39 +265,39 @@ onBeforeUnmount(() => {
         </aside>
       </div>
 
-      <section class="pane relative mt-4 rounded-none pb-3" aria-label="Zeitleiste">
+      <section class="pane relative mt-4 rounded-none pb-3" :aria-label="t('Zeitleiste')">
         <div v-if="tap !== null" class="flex flex-wrap items-center gap-3 bg-primary px-5 py-3 text-primary-content">
-          <span class="flex-1 text-lg">Leertaste, sobald <b>„{{ p.words[tap].text }}“</b> beginnt</span>
-          <button class="btn btn-sm rounded-full bg-black! text-white!" @click="hitTap">Jetzt</button>
-          <button class="btn btn-ghost btn-sm rounded-full" @click="stopTap(); player.pause()">Fertig</button>
+          <span class="flex-1 text-lg">{{ t('Leertaste, sobald „{0}“ beginnt', p.words[tap].text) }}</span>
+          <button class="btn btn-sm rounded-full bg-black! text-white!" @click="hitTap">{{ t('Jetzt') }}</button>
+          <button class="btn btn-ghost btn-sm rounded-full" @click="stopTap(); player.pause()">{{ t('Fertig') }}</button>
         </div>
         <div v-else class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 lg:px-5">
-          <button class="grid size-11 shrink-0 place-items-center rounded-full bg-white text-black transition-transform hover:scale-105 disabled:opacity-60" :disabled="!loaded" :aria-label="playing ? 'Pause' : 'Abspielen'" @click="toggle">
+          <button class="grid size-11 shrink-0 place-items-center rounded-full bg-white text-black transition-transform hover:scale-105 disabled:opacity-60" :disabled="!loaded" :aria-label="playing ? t('Pause') : t('Abspielen')" @click="toggle">
             <span v-if="!loaded" class="loading loading-spinner loading-sm" />
             <svg v-else viewBox="0 0 24 24" class="size-6" fill="currentColor"><path :d="playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5l11 7-11 7z'" /></svg>
           </button>
           <span class="text-sm tabular-nums">{{ clock(now) }} <span class="text-white/60">/ {{ clock(p.duration) }}</span></span>
           <div class="flex flex-1 flex-wrap items-center justify-end gap-2">
-            <input class="input input-sm w-32 font-semibold" :value="p.words[selected].text" aria-label="Ausgewähltes Wort" @change="setText" @keydown.enter="($event.target as HTMLInputElement).blur()">
-            <button class="btn btn-sm" :disabled="selected === 0" @click="toggleBreak">{{ p.lineStarts.includes(selected) ? 'Mit Zeile davor verbinden' : 'Zeile umbrechen' }}</button>
+            <input class="input input-sm w-32 font-semibold" :value="p.words[selected].text" :aria-label="t('Ausgewähltes Wort')" @change="setText" @keydown.enter="($event.target as HTMLInputElement).blur()">
+            <button class="btn btn-sm" :disabled="selected === 0" @click="toggleBreak">{{ p.lineStarts.includes(selected) ? t('Mit Zeile davor verbinden') : t('Zeile umbrechen') }}</button>
             <div v-for="n in [['Zeile', nudge], ['Alles', nudgeAll]] as any" :key="n[0]" class="flex items-center rounded-field bg-white/10 text-sm">
-              <button class="px-3 py-1.5 hover:text-primary" :aria-label="`${n[0]} 50 ms früher`" title="50 ms früher" @click="n[1](-0.05)">−</button><span>{{ n[0] === 'Zeile' && selEcho >= 0 ? 'Zweitstimme' : n[0] }}</span>
-              <button class="px-3 py-1.5 hover:text-primary" :aria-label="`${n[0]} 50 ms später`" title="50 ms später" @click="n[1](0.05)">+</button>
+              <button class="px-3 py-1.5 hover:text-primary" :aria-label="t('{0} 50 ms früher', t(n[0]))" :title="t('50 ms früher')" @click="n[1](-0.05)">−</button><span>{{ n[0] === 'Zeile' && selEcho >= 0 ? t('Zweitstimme') : t(n[0]) }}</span>
+              <button class="px-3 py-1.5 hover:text-primary" :aria-label="t('{0} 50 ms später', t(n[0]))" :title="t('50 ms später')" @click="n[1](0.05)">+</button>
             </div>
-            <button class="btn btn-sm" :disabled="!loaded" title="Zeiten ab dieser Zeile im Takt neu setzen" @click="startTap">Einklopfen</button>
-            <button class="btn btn-sm" :disabled="!!job" title="Songtext noch einmal automatisch einpassen" @click="again?.showModal()">Neu erkennen</button>
+            <button class="btn btn-sm" :disabled="!loaded" :title="t('Zeiten ab dieser Zeile im Takt neu setzen')" @click="startTap">{{ t('Einklopfen') }}</button>
+            <button class="btn btn-sm" :disabled="!!job" :title="t('Songtext noch einmal automatisch einpassen')" @click="again?.showModal()">{{ t('Neu erkennen') }}</button>
           </div>
         </div>
-        <input type="range" class="range range-primary range-xs mx-4 w-[calc(100%-2rem)] lg:mx-5 lg:w-[calc(100%-2.5rem)]" min="0" :max="p.duration" step="0.01" :value="now" aria-label="Position" @input="player.seek(+($event.target as HTMLInputElement).value)">
+        <input type="range" class="range range-primary range-xs mx-4 w-[calc(100%-2rem)] lg:mx-5 lg:w-[calc(100%-2.5rem)]" min="0" :max="p.duration" step="0.01" :value="now" :aria-label="t('Position')" @input="player.seek(+($event.target as HTMLInputElement).value)">
         <Timeline class="mt-1" :words="p.words" :echo="p.echo || []" :echo-range="echoes[selEcho]" :line-starts="p.lineStarts" :peaks="peaks" :duration="p.duration" :time="player.time" :playing="playing" :selected="selected" :tint="tint"
           @seek="player.seek" @select="selected = $event" @grab="snapshot" @edit="(i, a, b) => { setWord(p.words, i, a, b, p.duration); changed() }" />
-        <p v-if="doubtful" class="px-5 text-sm text-white/75">{{ doubtful }} {{ doubtful === 1 ? 'Wort ist' : 'Wörter sind' }} orange: Dort war sich die Erkennung unsicher.</p>
+        <p v-if="doubtful" class="px-5 text-sm text-white/75">{{ doubtful === 1 ? t('1 Wort ist orange: Dort war sich die Erkennung unsicher.') : t('{0} Wörter sind orange: Dort war sich die Erkennung unsicher.', doubtful) }}</p>
       </section>
       <dialog ref="again" class="modal">
         <form method="dialog" class="modal-box">
-          <h3 class="text-lg font-semibold">Timing neu erkennen?</h3>
-          <p class="py-3">Der Song wird noch einmal analysiert. Deine eigenen Änderungen an Zeiten, Wörtern und Zeilen gehen dabei verloren, der Look bleibt. Die beste Qualität trennt Gesang und Musik sauberer, dauert aber einige Minuten und lastet den Mac aus.</p>
-          <div class="modal-action"><button class="btn">Behalten</button><button class="btn" @click="retry('fast')">Schnell</button><button class="btn btn-primary" @click="retry('best')">Beste Qualität</button></div>
+          <h3 class="text-lg font-semibold">{{ t('Timing neu erkennen?') }}</h3>
+          <p class="py-3">{{ t('Der Song wird noch einmal analysiert. Deine eigenen Änderungen an Zeiten, Wörtern und Zeilen gehen dabei verloren, der Look bleibt. Die beste Qualität trennt Gesang und Musik sauberer, dauert aber einige Minuten und lastet den Mac aus.') }}</p>
+          <div class="modal-action"><button class="btn">{{ t('Behalten') }}</button><button class="btn" @click="retry('fast')">{{ t('Schnell') }}</button><button class="btn btn-primary" @click="retry('best')">{{ t('Beste Qualität') }}</button></div>
         </form>
       </dialog>
     </template>
