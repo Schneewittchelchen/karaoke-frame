@@ -1,0 +1,26 @@
+{
+  "name": "karaoke-frame",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "nuxt dev --host 127.0.0.1 --port 3000",
+    "build": "nuxt build",
+    "start": "nuxt build && node scripts/start.mjs",
+    "test": "node --test \"test/*.test.mjs\" && node scripts/python.mjs test/test_aligner.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/onest": "^6.0.0",
+    "@napi-rs/canvas": "^1.2.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "daisyui": "^5.8.3",
+    "nuxt": "^4.7.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "description": "Turn a song and its lyrics into a word-synced karaoke video. AI vocal removal, word timing and MP4 export, running locally on Mac and Windows.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,26 @@
+name: Test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: ${{ runner.os == 'Windows' && 'choco install ffmpeg -y --no-progress' || 'brew install ffmpeg' }}
+      - run: npm ci
+      - run: npm run setup -- --no-models
+      - run: npm test
+      - run: npm run build
+      # Laden alle Python-Teile auch auf diesem System?
+      - run: node scripts/python.mjs -c "import sys; sys.path.insert(0, 'audio'); import analyze, listen, demucs.pretrained; print(analyze.DEVICE, listen.MLX)"

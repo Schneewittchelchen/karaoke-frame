@@ -1,0 +1,12 @@
+node_modules/
+.nuxt/
+.output/
+.venv/
+.sepvenv/
+.uvenv/
+__pycache__/
+models/
+data/
+.idea/
+.DS_Store
+.env
