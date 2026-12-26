@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impressum und Datenschutz: Karaoke Frame</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0f11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0f11'/%3E%3Cpath d='M6 12h20M6 20h13' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M6 12h11' stroke='%23ffe14d' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: Onest; src: url(onest.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --base: #0a0f11; --pane: rgb(8 12 14 / .74); --field: rgb(255 255 255 / .1); --text: #f4f6f7; --soft: rgb(255 255 255 / .8); --sung: #ffe14d; }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; background: var(--base); color: var(--text); font: 400 1.0625rem/1.6 Onest, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+a { color: inherit; text-underline-offset: .2em; }
+a:hover { color: var(--sung); }
+:focus-visible { outline: 3px solid var(--sung); outline-offset: 3px; border-radius: .625rem; }
+.wrap { width: min(76rem, 100% - 2.5rem); margin-inline: auto; }
+nav { display: flex; align-items: center; gap: 1.75rem; padding-block: 1.25rem; }
+nav b { margin-right: auto; font-size: 1.125rem; }
+nav a { text-decoration: none; }
+h1, h2 { line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; font-weight: 800; }
+h1 { font-size: clamp(2.75rem, 6vw, 4.5rem); }
+h1 span { display: block; width: fit-content; padding-bottom: .14em; margin-bottom: -.14em; color: transparent; background: linear-gradient(90deg, var(--sung) 50%, #fff 50%) 100% 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; animation: sweep 9s linear infinite; }
+h1 span:nth-child(2) { animation-delay: 2s; }
+h1 span:nth-child(3) { animation-delay: 4s; }
+@keyframes sweep { 0%, 4% { background-position: 100% 0; } 24%, 100% { background-position: 0 0; } }
+h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); }
+h3 { font-size: 1.125rem; }
+.pane { background: var(--pane); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); border-radius: 1.25rem; padding: clamp(1.25rem, 3vw, 2.5rem); }
+.hero { display: grid; gap: 2.5rem; align-items: center; padding-block: clamp(2rem, 5vw, 4rem); }
+.hero > * { min-width: 0; }
+.hero p { max-width: 30rem; margin-top: 1.5rem; font-size: 1.125rem; color: var(--soft); }
+.go { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+.btn { padding: .8rem 1.4rem; border-radius: .625rem; font-weight: 600; text-decoration: none; background: var(--pane); }
+.btn:hover { background: rgb(8 12 14 / .95); color: var(--text); }
+.btn.main { background: var(--sung); color: #141414; }
+.btn.main:hover { background: #fff; color: #141414; }
+.look { padding: clamp(.75rem, 1.5vw, 1.25rem); }
+#video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: .625rem; background: #000; }
+#looks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem .6rem; margin-top: 1rem; }
+#looks button { all: unset; cursor: pointer; font-size: .75rem; line-height: 1.4; color: rgb(255 255 255 / .75); overflow: hidden; padding: 4px; margin: -4px; }
+#looks button:focus-visible { outline: 3px solid var(--sung); border-radius: .625rem; }
+#looks canvas { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: .5rem; margin-bottom: .4rem; outline: 2px solid transparent; outline-offset: 1px; }
+#looks button:hover canvas { outline-color: rgb(255 255 255 / .4); }
+#looks [aria-pressed=true] { color: #fff; font-weight: 600; }
+#looks [aria-pressed=true] canvas { outline-color: #fff; }
+img { display: block; width: 100%; height: auto; border-radius: .75rem; }
+section { margin-block: clamp(1.25rem, 3vw, 2.5rem); scroll-margin-top: 1rem; }
+.split { display: grid; gap: clamp(2rem, 4vw, 3.5rem); align-items: center; }
+ol { list-style: none; padding: 0; counter-reset: s; margin-top: 2rem; display: grid; gap: 1.5rem; }
+ol li { counter-increment: s; display: grid; grid-template-columns: 2.25rem 1fr; }
+ol li::before { content: counter(s); font-weight: 800; color: var(--sung); }
+li p, dd, .note { color: var(--soft); }
+dl { margin-top: 2rem; display: grid; gap: 1.75rem clamp(2rem, 5vw, 4rem); }
+dt { font-weight: 700; }
+dd { margin: 0; }
+.two { display: grid; gap: 1.5rem; margin-top: 2rem; }
+.two > * { min-width: 0; }
+pre { margin-top: .75rem; padding: 1.1rem 1.25rem; overflow-x: auto; background: var(--field); border-radius: .625rem; font: .9rem/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.note { margin-top: 1.5rem; max-width: 44rem; }
+details { background: var(--field); border-radius: .625rem; padding: .9rem 1.1rem; margin-top: .6rem; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin-top: .6rem; color: var(--soft); max-width: 44rem; }
+footer { padding-block: 1rem 2.5rem; display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
+@media (min-width: 60rem) {
+  .hero { grid-template-columns: 1fr 1.15fr; gap: 3.5rem; min-height: calc(100dvh - 5rem); }
+  .split { grid-template-columns: 5fr 7fr; }
+  dl, .two { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 30rem) { nav a.opt { display: none; } #looks { align-items: start; } #looks button { font-size: .625rem; letter-spacing: -.01em; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } h1 span { animation: none; background-position: 0 0; } }
+.legal { max-width: 52rem; }
+.legal h2 { font-size: 1.375rem; margin-top: 2rem; }
+.legal h1 { font-size: clamp(1.875rem, 4vw, 2.5rem); }
+.legal h1 + p, .legal h2 + p { margin-top: .75rem; }
+.legal p + p { margin-top: .75rem; }
+</style>
+</head>
+<body>
+<nav class="wrap" aria-label="Main"><b><a href="./">Karaoke Frame</a></b><a href="https://github.com/Schneewittchelchen/karaoke-frame">GitHub</a></nav>
+<main>
+  <section class="wrap pane legal">
+    <h1>Impressum</h1>
+    <p>Nico Pabst<br>Duracher Str. 83<br>87437 Kempten (Allgäu)<br>Deutschland</p>
+    <p>E-Mail: <a href="mailto:nicopabst@gmx.de">nicopabst@gmx.de</a></p>
+    <p>Karaoke Frame ist ein privates, kostenloses Open-Source-Projekt.</p>
+  </section>
+  <section class="wrap pane legal" id="datenschutz">
+    <h1>Datenschutz</h1>
+    <h2>Verantwortlich</h2>
+    <p>Verantwortlich ist die im Impressum genannte Person.</p>
+    <h2>Hosting</h2>
+    <p>Diese Website liegt bei GitHub Pages, einem Dienst der GitHub, Inc., USA. Beim Aufruf verarbeitet GitHub technisch notwendige Daten, darunter deine IP-Adresse, und speichert sie zu Sicherheitszwecken. Dabei können Daten in die USA übertragen werden. Ich selbst habe keinen Zugriff auf diese Protokolle.</p>
+    <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt darin, die Website sicher und zuverlässig bereitzustellen. Mehr dazu steht in der <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
+    <h2>Keine Cookies, keine Analyse</h2>
+    <p>Die Website setzt keine Cookies, nutzt keine Analyse-Dienste und lädt keine Schriften oder Skripte von anderen Anbietern.</p>
+    <h2>Kontakt</h2>
+    <p>Wenn du mir eine E-Mail schreibst, nutze ich deine Angaben nur, um dir zu antworten, und lösche sie, sobald sie nicht mehr gebraucht werden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.</p>
+    <h2>Die App selbst</h2>
+    <p>Karaoke Frame läuft auf deinem eigenen Computer. Songs, Texte und Videos werden nicht an mich übertragen. Bei der Einrichtung werden Programme und Modelle von ihren jeweiligen Anbietern heruntergeladen.</p>
+    <h2>Deine Rechte</h2>
+    <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit. Einer Verarbeitung auf Grundlage berechtigter Interessen kannst du widersprechen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+  </section>
+</main>
+<footer class="wrap"><a href="./">Zur Startseite</a></footer>
+</body>
+</html>
