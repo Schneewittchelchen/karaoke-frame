@@ -132,4 +132,4 @@ The code is under the [MIT licence](LICENSE). The models are downloaded separate
 
 Only publish videos of songs you have the rights to.
 
-Built with [Claude Code](https://claude.com/claude-code).
+Built with the help of [Claude Code](https://claude.com/claude-code).
