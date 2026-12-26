@@ -132,4 +132,6 @@ The code is under the [MIT licence](LICENSE). The models are downloaded separate
 
 Only publish videos of songs you have the rights to.
 
+If Karaoke Frame is useful to you, a ⭐ helps the project. You can also [buy me a coffee](https://buymeacoffee.com/schneewittelchen) ☕
+
 Built with the help of [Claude Code](https://claude.com/claude-code).
