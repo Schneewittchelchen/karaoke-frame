@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karaoke Frame: free karaoke video maker for Mac and Windows</title>
+<meta name="description" content="Free, open source karaoke video maker. Removes the vocals, times every word of the lyrics and exports an MP4. Runs locally on Mac and Windows.">
+<link rel="canonical" href="https://schneewittchelchen.github.io/karaoke-frame/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Karaoke Frame: turn any song into a karaoke video">
+<meta property="og:description" content="Free and open source. Removes the vocals, times every word and exports an MP4, all on your own computer.">
+<meta property="og:url" content="https://schneewittchelchen.github.io/karaoke-frame/">
+<meta property="og:image" content="https://schneewittchelchen.github.io/karaoke-frame/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#16062e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316062e'/%3E%3Cpath d='M6 12h20M6 20h13' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M6 12h11' stroke='%234df3e0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="onest.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Karaoke Frame","applicationCategory":"MultimediaApplication","operatingSystem":"macOS, Windows","description":"Turns a song and its lyrics into a word-synced karaoke video.","license":"https://opensource.org/licenses/MIT","url":"https://schneewittchelchen.github.io/karaoke-frame/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+@font-face { font-family: Onest; src: url(onest.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --night: #16062e; --deep: #0f0420; --line: #3d2260; --text: #f6f1fb; --soft: #c9b9dc; --sung: #4df3e0; }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; background: var(--night); color: var(--text); font: 400 1.0625rem/1.6 Onest, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+a { color: inherit; text-underline-offset: .2em; }
+a:hover { color: var(--sung); }
+:focus-visible { outline: 3px solid var(--sung); outline-offset: 3px; border-radius: 4px; }
+.wrap { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
+nav { display: flex; align-items: center; gap: 1.75rem; padding-block: 1.25rem; }
+nav b { margin-right: auto; font-size: 1.125rem; }
+nav a { text-decoration: none; }
+h1, h2 { line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; font-weight: 800; }
+h1 { font-size: clamp(2.5rem, 7vw, 5rem); max-width: 14ch; }
+h1 span { color: var(--sung); }
+h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); }
+h3 { font-size: 1.125rem; }
+.hero { padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(2.5rem, 5vw, 4rem); }
+.hero p { max-width: 38rem; margin-top: 1.5rem; font-size: 1.25rem; color: var(--soft); }
+.go { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+.btn { padding: .8rem 1.5rem; border-radius: 99px; font-weight: 650; text-decoration: none; border: 2px solid var(--line); }
+.btn:hover { border-color: var(--sung); }
+.btn.main { background: var(--sung); border-color: var(--sung); color: #0f0420; }
+.btn.main:hover { background: #fff; border-color: #fff; color: #0f0420; }
+img { display: block; width: 100%; height: auto; border-radius: clamp(8px, 1.2vw, 16px); }
+section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+.split { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+ol { list-style: none; padding: 0; counter-reset: s; margin-top: 2rem; display: grid; gap: 1.5rem; }
+ol li { counter-increment: s; display: grid; grid-template-columns: 2.25rem 1fr; }
+ol li::before { content: counter(s); font-weight: 800; color: var(--sung); }
+li p, dd, .note { color: var(--soft); }
+.band { background: var(--deep); }
+dl { margin-top: 2.5rem; display: grid; gap: 2rem clamp(2rem, 5vw, 4rem); }
+dt { font-weight: 700; }
+.two { display: grid; gap: 1.5rem; margin-top: 2rem; }
+.two > * { min-width: 0; }
+pre { margin-top: .75rem; padding: 1.1rem 1.25rem; overflow-x: auto; background: var(--night); border: 1px solid var(--line); border-radius: 12px; font: .9rem/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.note { margin-top: 1.5rem; max-width: 44rem; }
+details { border-bottom: 1px solid var(--line); padding-block: 1.1rem; max-width: 48rem; }
+summary { cursor: pointer; font-weight: 650; }
+details p { margin-top: .6rem; color: var(--soft); }
+footer { border-top: 1px solid var(--line); padding-block: 2rem; color: var(--soft); display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
+@media (min-width: 52rem) {
+  .split { grid-template-columns: 5fr 7fr; }
+  dl, .two { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 30rem) { nav a.opt { display: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<nav class="wrap" aria-label="Main"><b>Karaoke Frame</b><a class="opt" href="#how">How it works</a><a href="#install">Install</a><a href="https://github.com/Schneewittchelchen/karaoke-frame">GitHub</a></nav>
+<main>
+  <header class="wrap hero">
+    <h1><span>Turn any song into</span> a karaoke video</h1>
+    <p>Karaoke Frame removes the vocals, times every word of your lyrics and exports a finished MP4. It is free, open source and runs on your own computer.</p>
+    <div class="go"><a class="btn main" href="#install">Install for Mac or Windows</a><a class="btn" href="https://github.com/Schneewittchelchen/karaoke-frame">View on GitHub</a></div>
+  </header>
+  <div class="wrap"><img src="editor.jpg" width="2160" height="1215" alt="The Karaoke Frame editor with video preview, templates and a timeline that shows every word" fetchpriority="high"></div>
+
+  <section id="how" class="wrap split">
+    <div>
+      <h2>From song to video in three steps</h2>
+      <ol>
+        <li><div><h3>Add the song and its lyrics</h3><p>MP3, WAV, M4A or FLAC. Paste the lyrics as plain text.</p></div></li>
+        <li><div><h3>Let it listen</h3><p>AI models split vocals and music and find out when each word is sung.</p></div></li>
+        <li><div><h3>Pick a look and export</h3><p>Correct single words if you need to, then render the MP4.</p></div></li>
+      </ol>
+    </div>
+    <img src="start.jpg" width="2160" height="1215" loading="lazy" alt="Start screen with fields for the song, the lyrics and the template">
+  </section>
+
+  <section class="band"><div class="wrap">
+    <h2>Made for singing along</h2>
+    <dl>
+      <div><dt>You see when to come in</dt><dd>A line runs towards the first word after a break. In long breaks, three dots count you in.</dd></div>
+      <div><dt>Keeps up with fast rap</dt><dd>The next line is on screen before the current one ends.</dd></div>
+      <div><dt>Two voices at once</dt><dd>Put ad-libs in brackets and they get their own line, timed separately from the lead.</dd></div>
+      <div><dt>Ten templates</dt><dd>From plain black to synthwave and green screen. Change the font, colours, layout and position.</dd></div>
+      <div><dt>Timing you can fix</dt><dd>Drag words on the timeline, or tap along with the space bar.</dd></div>
+      <div><dt>Stays on your computer</dt><dd>No account, no upload, no subscription. After setup it works offline.</dd></div>
+    </dl>
+  </div></section>
+
+  <section id="install" class="wrap">
+    <h2>Install</h2>
+    <div class="two">
+      <div><h3>Mac with Apple silicon</h3><pre tabindex="0">brew install git node python ffmpeg</pre></div>
+      <div><h3>Windows 10 or 11</h3><pre tabindex="0">winget install Git.Git
+winget install OpenJS.NodeJS.LTS
+winget install Python.Python.3.12
+winget install Gyan.FFmpeg
+winget install Microsoft.VCRedist.2015+.x64</pre></div>
+    </div>
+    <h3 style="margin-top:2rem">Then open a new terminal, on both systems</h3>
+    <pre tabindex="0">git clone https://github.com/Schneewittchelchen/karaoke-frame.git
+cd karaoke-frame
+npm install
+npm run setup
+npm start</pre>
+    <p class="note">Setup downloads about 5 GB of audio models once. Then open <b>http://127.0.0.1:3000</b>. The <a href="https://github.com/Schneewittchelchen/karaoke-frame#readme">README</a> has more details and help with common problems.</p>
+  </section>
+
+  <section class="band"><div class="wrap">
+    <h2 style="margin-bottom:1.5rem">Questions</h2>
+    <details><summary>What does it cost?</summary><p>Nothing. The code is under the MIT licence. The AI models have their own licences, and one of them (MMS_FA, for languages other than English) is for non-commercial use only.</p></details>
+    <details><summary>How long does a song take?</summary><p>About six minutes for a four-minute song on an M4 Mac in the best quality. A Windows PC without an NVIDIA card is much slower, but there is a fast mode.</p></details>
+    <details><summary>How accurate is the timing?</summary><p>Clear vocals usually need little or no correction. Screams and voices that overlap are harder. Words the app is unsure about are marked in orange.</p></details>
+    <details><summary>Is the app in English?</summary><p>The interface is in German for now. It handles songs in English and German, and offers French, Spanish and Italian too.</p></details>
+    <details><summary>Does it run well on Windows?</summary><p>Windows support is new, as the app was developed on a Mac. If something does not work, please <a href="https://github.com/Schneewittchelchen/karaoke-frame/issues">open an issue</a>.</p></details>
+    <details><summary>May I publish the videos?</summary><p>Only for songs you have the rights to.</p></details>
+  </div></section>
+</main>
+<footer class="wrap"><span>Karaoke Frame, MIT licence</span><a href="https://github.com/Schneewittchelchen/karaoke-frame">Source code</a><a href="https://github.com/Schneewittchelchen/karaoke-frame/issues">Report a problem</a></footer>
+</body>
+</html>

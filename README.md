@@ -1,8 +1,12 @@
 # Karaoke Frame
 
-Turn a song and its lyrics into a word-synced karaoke video. Everything runs locally on your Mac or Windows PC: no account, no upload, no API key.
+[![Karaoke Frame: turn any song into a karaoke video](docs/cover.png)](https://schneewittchelchen.github.io/karaoke-frame/)
 
-![Karaoke video made with Karaoke Frame](docs/demo.gif)
+Free, open source karaoke video maker. Add a song and its lyrics, and get a video in which every word lights up as it is sung. Everything runs locally on your Mac or Windows PC: no account, no upload, no API key.
+
+**[Website](https://schneewittchelchen.github.io/karaoke-frame/)** · **[Install](#install)** · **[Report a problem](https://github.com/Schneewittchelchen/karaoke-frame/issues)**
+
+## Features
 
 - Removes the vocals and times every word automatically, even in fast rap. Screamed or overlapping vocals may need a few manual corrections.
 - Ten templates, three text layouts, free choice of position, font and colours
@@ -11,7 +15,7 @@ Turn a song and its lyrics into a word-synced karaoke video. Everything runs loc
 - Editor with timeline, tap-along timing and undo
 - Exports MP4 in 1080p at 30 fps
 
-![The editor](docs/editor.jpg)
+![The editor with preview, templates and word timeline](docs/editor.jpg)
 
 The interface is in German. It has been tested with English and German songs.
 

@@ -1,0 +1,24 @@
+name: Something does not work
+description: Report a problem with the installation, the timing or the video
+labels: [bug]
+body:
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Mac with Apple silicon, Windows with NVIDIA card, Windows without NVIDIA card, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: What did you do, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Message in the terminal
+      description: Please do not attach songs or full lyrics you do not own.
+      render: text

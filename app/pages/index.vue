@@ -97,7 +97,7 @@ const label = (p: any) => p.status === 'error' ? 'Fehler' : p.status === 'proces
             <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path v-if="file" d="M5 13l4 4L19 7" /><g v-else><path d="M9 18V6l11-2v12" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></g></svg>
           </span>
           <span class="min-w-0"><span class="block truncate font-semibold">{{ file ? file.name : 'Song auswählen' }}</span>
-            <span class="block text-sm opacity-75">{{ file ? `${(file.size / 1e6).toFixed(1)} MB, klicken zum Ändern` : 'MP3, WAV, M4A oder FLAC, auch per Drag-and-drop' }}</span></span>
+            <span class="block text-sm opacity-75">{{ file ? `${(file.size / 1e6).toFixed(1)} MB, klicken zum Ändern` : 'MP3, WAV, M4A oder FLAC' }}</span></span>
         </button>
         <input ref="picker" type="file" accept="audio/*" class="hidden" @change="pick(($event.target as HTMLInputElement).files?.[0])">
         <div class="grid grid-cols-2 gap-3">
@@ -107,7 +107,7 @@ const label = (p: any) => p.status === 'error' ? 'Fehler' : p.status === 'proces
         <textarea v-model="form.lyrics" class="textarea h-44 w-full resize-none text-base leading-relaxed" maxlength="20000" aria-label="Songtext" placeholder="Songtext einfügen. Refrains bitte so oft ausschreiben, wie sie gesungen werden." />
         <TemplatePicker class="grid-cols-5" :active="form.template" @pick="form.template = $event.id" />
         <div class="grid grid-cols-2 gap-3">
-        <select v-model="form.quality" class="select w-full" aria-label="Qualität"><option value="best">Beste Qualität (dauert länger)</option><option value="fast">Schnell</option></select>
+        <select v-model="form.quality" class="select w-full" aria-label="Qualität"><option value="best">Beste Qualität</option><option value="fast">Schnell</option></select>
         <select v-model="form.lang" class="select w-full" aria-label="Sprache">
           <option value="auto">Sprache erkennen</option><option value="de">Deutsch</option><option value="en">Englisch</option>
           <option value="fr">Französisch</option><option value="es">Spanisch</option><option value="it">Italienisch</option>
