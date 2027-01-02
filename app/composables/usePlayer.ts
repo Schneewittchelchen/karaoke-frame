@@ -1,8 +1,8 @@
-// Spielt Instrumental und Gesang exakt synchron ab.
+// Spielt Instrumental und Gesang exakt synchron ab. Zeit 0 ist der Musikbeginn, der Vorspann davor laeuft stumm ab -lead.
 export function usePlayer() {
   const playing = ref(false), loaded = ref(false)
   let ctx: AudioContext | null = null, guide: GainNode, buffers: AudioBuffer[] = [], sources: AudioBufferSourceNode[] = []
-  let offset = 0, startedAt = 0, duration = 0
+  let offset = 0, startedAt = 0, duration = 0, lead = 0
   const peaks = shallowRef<Float32Array>(new Float32Array())
 
   async function load(id: string, volume: number) {
@@ -31,7 +31,7 @@ export function usePlayer() {
   function time() {
     if (!playing.value || !ctx) return offset
     // Ausgabeverzoegerung (z. B. Bluetooth) abziehen, damit Bild und Ton zusammenpassen
-    return Math.min(duration, Math.max(0, offset + ctx.currentTime - startedAt - (ctx.outputLatency || 0)))
+    return Math.min(duration, Math.max(-lead, offset + ctx.currentTime - startedAt - (ctx.outputLatency || 0)))
   }
   function halt() {
     for (const s of sources) { s.onended = null; s.stop(); s.disconnect() }
@@ -41,13 +41,13 @@ export function usePlayer() {
   async function play() {
     if (!ctx || !loaded.value || playing.value) return
     await ctx.resume()
-    if (offset >= duration - 0.05) offset = 0
+    if (offset >= duration - 0.05) offset = -lead
     const at = ctx.currentTime + 0.03
     sources = buffers.map((b, i) => {
       const s = ctx!.createBufferSource()
       s.buffer = b
       s.connect(i ? guide : ctx!.destination)
-      s.start(at, offset)
+      s.start(at + Math.max(0, -offset), Math.max(0, offset))
       return s
     })
     startedAt = at
@@ -57,10 +57,12 @@ export function usePlayer() {
   function seek(t: number) {
     const was = playing.value
     if (was) { halt(); playing.value = false }
-    offset = Math.min(Math.max(t, 0), duration)
+    offset = Math.min(Math.max(t, -lead), duration)
     if (was) play()
   }
+  // Vorspann an: zum Titel springen, damit man ihn sieht. Aus: nicht vor dem Musikbeginn stehen bleiben
+  function setLead(v: number) { if (v === lead) return; lead = v; if (v || offset < 0) { if (!playing.value) offset = -v; else if (!v && time() <= 0) seek(0) } }
   const setGuide = (v: number) => { if (ctx) guide.gain.setTargetAtTime(v, ctx.currentTime, 0.02) }
   onBeforeUnmount(() => { halt(); ctx?.close() })
-  return { playing, loaded, peaks, load, time, play, pause, seek, setGuide }
+  return { playing, loaded, peaks, load, time, play, pause, seek, setGuide, setLead }
 }

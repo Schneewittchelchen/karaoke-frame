@@ -6,11 +6,12 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createCanvas } from '@napi-rs/canvas';
 import { createRenderer } from '../shared/renderer.mjs';
+import { introOf } from '../shared/timing.mjs';
 
 const W = 1920, H = 1080, FPS = 30;
 const [dir, from, to, file] = process.argv.slice(2);
 const p = JSON.parse(readFileSync(path.join(dir, 'project.json'), 'utf8'));
-const total = Math.ceil(p.duration * FPS);
+const intro = introOf(p), total = Math.ceil((p.duration + intro) * FPS);
 const say = o => process.stdout.write(JSON.stringify(o) + '\n');
 const children = new Set();
 const stop = () => { for (const c of children) c.kill('SIGKILL'); };
@@ -36,7 +37,7 @@ async function segment() {
   ff.done.catch(() => process.exit(1));
   const canvas = createCanvas(W, H), ctx = canvas.getContext('2d'), draw = createRenderer(createCanvas);
   for (let f = +from; f < +to; f++) {
-    draw(ctx, W, H, f / FPS, p);
+    draw(ctx, W, H, f / FPS - intro, p);
     if (!ff.stdin.write(Buffer.from(canvas.data()))) await once(ff.stdin, 'drain');
     if ((f - from) % 15 === 14) say({ frames: 15 });
   }
@@ -66,7 +67,7 @@ async function main() {
     const result = path.join(tmp, 'karaoke.mp4');
     await run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-i', path.join(tmp, 'list.txt'),
       '-i', path.join(dir, 'instrumental.flac'), '-i', path.join(dir, 'vocals.flac'),
-      '-filter_complex', `[2:a]volume=${Number(p.guide) || 0}[v];[1:a][v]amix=inputs=2:normalize=0,alimiter=limit=0.97:level=false[a]`,
+      '-filter_complex', `[2:a]volume=${Number(p.guide) || 0}[v];[1:a][v]amix=inputs=2:normalize=0,alimiter=limit=0.97:level=false,adelay=${intro * 1000}:all=1[a]`,
       '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', result],
       { stdio: ['ignore', 'ignore', 'inherit'] }).done;
     renameSync(result, path.join(dir, 'karaoke.mp4'));

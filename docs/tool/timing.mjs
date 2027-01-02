@@ -1,4 +1,8 @@
 export const MIN = 0.04;
+// Vorspann in Sekunden: Titel und Interpret stehen da, bevor die Musik beginnt.
+// Alle Zeiten zaehlen ab Musikbeginn, der Vorspann laeuft also von -INTRO bis 0.
+export const INTRO = 4;
+export const introOf = p => p.title && p.intro !== false ? INTRO : 0;
 const r = v => Math.round(v * 1000) / 1000;
 
 export function buildLines(words, lineStarts) {

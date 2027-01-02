@@ -35,6 +35,17 @@ export const contrast = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
+const flat = d => d.background.every(x => x === d.background[0]);
+// Bei einfarbigem Hintergrund haben die Effekte immer die Gesungen-Farbe, auch in aelteren Projekten mit anderem accent.
+export const effectColors = d => flat(d) && d.accent !== d.sung ? { ...d, accent: d.sung } : d;
+// Selbst gewaehlte Farbe ('bg', 'sung' oder 'unsung'): Die Effekte wechseln nur die Farbe, ihr Aussehen bleibt.
+export function withColor(d, key, v) {
+  const [a, b, c] = d.background;
+  if (key === 'bg') return { ...d, background: flat(d) ? [v, v, v] : [v, b, c] };
+  if (key === 'sung') return { ...d, sung: v, accent: v, background: flat(d) ? d.background : [a, b, v] };
+  return { ...d, [key]: v };
+}
+
 export function cleanDesign(d, old = DEFAULT_DESIGN) {
   d = d && typeof d === 'object' ? d : {};
   const from = { ...base, ...old };

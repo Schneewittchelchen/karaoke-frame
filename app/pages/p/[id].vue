@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { createRenderer } from '../../../shared/renderer.mjs'
-import { buildLines, setWord, shiftRange, tapWord } from '../../../shared/timing.mjs'
-import { MOTIFS, FONTS, LAYOUTS, POSITIONS, ALIGNS, EFFECTS, TEMPLATES, DEFAULT_DESIGN, contrast, cleanDesign } from '../../../shared/design.mjs'
+import { buildLines, introOf, setWord, shiftRange, tapWord } from '../../../shared/timing.mjs'
+import { MOTIFS, FONTS, LAYOUTS, POSITIONS, ALIGNS, EFFECTS, TEMPLATES, DEFAULT_DESIGN, contrast, cleanDesign, withColor } from '../../../shared/design.mjs'
 
 const id = useRoute().params.id as string
 const p = ref<any>(null), job = ref<any>(null), error = ref(''), saving = ref('')
@@ -33,6 +33,7 @@ const rendering = computed(() => job.value && (job.value.step === 'render' || jo
 const stale = computed(() => p.value?.video && p.value.video.rev !== p.value.rev)
 const tint = computed(() => p.value?.design?.sung || DEFAULT_DESIGN.sung)
 const room = computed(() => ({ '--color-primary': tint.value, '--color-primary-content': contrast(tint.value, '#141414') > 4.5 ? '#141414' : '#ffffff' }))
+const intro = computed(() => p.value ? introOf(p.value) : 0)
 const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
 const lineText = (l: any, words = p.value.words) => words.slice(l.from, l.to).map((w: any) => w.text).join(' ')
 
@@ -57,8 +58,9 @@ async function start() {
   // Nur zeichnen, wenn sich etwas geaendert hat: Pausiert kostet die Seite so gut wie nichts
   let last = -1, tick = 0
   dirty = true
-  watch(() => [p.value.design, p.value.words, p.value.echo, p.value.lineStarts], () => { dirty = true }, { deep: true })
+  watch(() => [p.value.design, p.value.words, p.value.echo, p.value.lineStarts, p.value.title, p.value.artist, p.value.intro], () => { dirty = true }, { deep: true })
   document.fonts.ready.then(() => { dirty = true })
+  watch(intro, v => player.setLead(v), { immediate: true })
   const loop = () => {
     raf = requestAnimationFrame(loop)
     const t = player.time()
@@ -79,12 +81,11 @@ const getColor = (k: string) => k === 'bg' ? p.value.design.background[0] : p.va
 let picking = false
 function setColor(k: string, v: string) {
   if (!picking) { snapshot(); picking = true }
-  if (k === 'bg') p.value.design.background = [v, ...p.value.design.background.slice(1)]
-  else p.value.design[k] = v
+  p.value.design = withColor(p.value.design, k, v)
   changed()
 }
 function snapshot() {
-  history.value.push(JSON.stringify({ words: p.value.words, echo: p.value.echo, lineStarts: p.value.lineStarts, design: p.value.design }))
+  history.value.push(JSON.stringify({ words: p.value.words, echo: p.value.echo, lineStarts: p.value.lineStarts, design: p.value.design, title: p.value.title, artist: p.value.artist, intro: p.value.intro !== false }))
   if (history.value.length > 50) history.value.shift()
 }
 function undo() {
@@ -97,9 +98,9 @@ async function flush(): Promise<boolean> {
   if (saving.value === 'Läuft') await sending
   clearTimeout(timer)
   if (saving.value !== 'Speichert' && saving.value !== 'Nicht gespeichert') return true
-  const { words, echo, lineStarts, design, guide } = p.value
+  const { words, echo, lineStarts, design, guide, title, artist, intro } = p.value
   saving.value = 'Läuft'
-  return sending = send({ words, echo, lineStarts, design, guide })
+  return sending = send({ words, echo, lineStarts, design, guide, title, artist, intro })
 }
 async function send(body: any) {
   try {
@@ -113,6 +114,12 @@ const edit = (fn: () => void) => { snapshot(); fn(); changed() }
 const nudge = (d: number) => edit(() => { const e = echoes.value[selEcho.value]; if (e) return shiftRange(p.value.echo, e.from, e.to, d, p.value.duration); const l = lines.value[selLine.value]; if (l) shiftRange(p.value.words, l.from, l.to, d, p.value.duration) })
 const nudgeAll = (d: number) => edit(() => { for (const w of [p.value.words, p.value.echo]) if (w?.length) shiftRange(w, 0, w.length, d, p.value.duration) })
 const setText = (e: Event) => { const t = (e.target as HTMLInputElement).value.trim().slice(0, 80); if (t) edit(() => { p.value.words[selected.value].text = t }) }
+// Der Titel darf nicht leer sein, dann bleibt der alte stehen
+function setCredit(k: 'title' | 'artist', e: Event) {
+  const el = e.target as HTMLInputElement, v = el.value.trim()
+  if (v !== p.value[k] && (v || k === 'artist')) edit(() => { p.value[k] = v })
+  el.value = p.value[k]
+}
 function toggleBreak() {
   edit(() => {
     const s = new Set<number>(p.value.lineStarts)
@@ -133,7 +140,7 @@ function startTap() {
   player.setGuide(1) // zum Einklopfen muss man den Gesang hoeren
   tap.value = l.from
   selected.value = l.from
-  player.seek(Math.max(0, l.start - 3))
+  player.seek(l.start - 3)
   player.play()
 }
 function stopTap() {
@@ -256,6 +263,12 @@ onBeforeUnmount(() => {
               <label v-for="c in [['unsung', 'Text'], ['sung', 'Gesungen'], ['bg', 'Hintergrund']]" :key="c[0]" class="flex cursor-pointer items-center gap-2">
                 <span class="relative size-7 overflow-hidden rounded-full ring-2 ring-white/25" :style="{ background: getColor(c[0]!) }"><input type="color" class="absolute inset-0 size-full cursor-pointer opacity-0" :value="getColor(c[0]!)" @click="picking = false" @input="setColor(c[0]!, ($event.target as HTMLInputElement).value)"></span>{{ t(c[1]) }}</label>
             </div>
+            <div>
+              <label class="mb-2 flex cursor-pointer items-center justify-between font-semibold">{{ t('Titel am Anfang zeigen') }}<input type="checkbox" class="toggle toggle-primary toggle-sm" :checked="p.intro !== false" @change="edit(() => p.intro = ($event.target as HTMLInputElement).checked)"></label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <input v-for="c in [['title', 'Titel'], ['artist', 'Interpret']] as const" :key="c[0]" class="input input-sm w-full" maxlength="120" :value="p[c[0]]" :placeholder="t(c[1])" :aria-label="t(c[1])" @change="setCredit(c[0], $event)" @keydown.enter="($event.target as HTMLInputElement).blur()">
+              </div>
+            </div>
             <label><span class="flex justify-between"><span>{{ t('Originalgesang im Video') }}</span><span class="tabular-nums">{{ Math.round(p.guide * 100) }} %</span></span>
               <input v-model.number="p.guide" type="range" class="range range-primary range-xs mt-3 w-full" min="0" max="1" step="0.05" :disabled="tap !== null" @input="player.setGuide(p.guide); changed()"></label>
           </div>
@@ -283,7 +296,7 @@ onBeforeUnmount(() => {
             <span v-if="!loaded" class="loading loading-spinner loading-sm" />
             <svg v-else viewBox="0 0 24 24" class="size-6" fill="currentColor"><path :d="playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5l11 7-11 7z'" /></svg>
           </button>
-          <span class="text-sm tabular-nums">{{ clock(now) }} <span class="text-white/60">/ {{ clock(p.duration) }}</span></span>
+          <span class="text-sm tabular-nums">{{ clock(now + intro) }} <span class="text-white/60">/ {{ clock(p.duration + intro) }}</span></span>
           <div class="flex flex-1 flex-wrap items-center justify-end gap-2">
             <input class="input input-sm w-32 font-semibold" :value="p.words[selected].text" :aria-label="t('Ausgewähltes Wort')" @change="setText" @keydown.enter="($event.target as HTMLInputElement).blur()">
             <button class="btn btn-sm" :disabled="selected === 0" @click="toggleBreak">{{ p.lineStarts.includes(selected) ? t('Mit Zeile davor verbinden') : t('Zeile umbrechen') }}</button>
@@ -295,7 +308,7 @@ onBeforeUnmount(() => {
             <button class="btn btn-sm" :disabled="!!job" :title="t('Songtext noch einmal automatisch einpassen')" @click="again?.showModal()">{{ t('Neu erkennen') }}</button>
           </div>
         </div>
-        <input type="range" class="range range-primary range-xs mx-4 w-[calc(100%-2rem)] lg:mx-5 lg:w-[calc(100%-2.5rem)]" min="0" :max="p.duration" step="0.01" :value="now" :aria-label="t('Position')" @input="player.seek(+($event.target as HTMLInputElement).value)">
+        <input type="range" class="range range-primary range-xs mx-4 w-[calc(100%-2rem)] lg:mx-5 lg:w-[calc(100%-2.5rem)]" :min="-intro" :max="p.duration" step="0.01" :value="now" :aria-label="t('Position')" @input="player.seek(+($event.target as HTMLInputElement).value)">
         <Timeline class="mt-1" :words="p.words" :echo="p.echo || []" :echo-range="echoes[selEcho]" :line-starts="p.lineStarts" :peaks="peaks" :duration="p.duration" :time="player.time" :playing="playing" :selected="selected" :tint="tint"
           @seek="player.seek" @select="selected = $event" @grab="snapshot" @edit="(i, a, b) => { setWord(p.words, i, a, b, p.duration); changed() }" />
         <p v-if="doubtful" class="px-5 text-sm text-white/75">{{ doubtful === 1 ? t('1 Wort ist orange: Dort war sich die Erkennung unsicher.') : t('{0} Wörter sind orange: Dort war sich die Erkennung unsicher.', doubtful) }}</p>

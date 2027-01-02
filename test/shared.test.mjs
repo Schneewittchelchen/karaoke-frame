@@ -4,8 +4,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { EN } from '../shared/en.mjs';
 import { parseLyrics, guessLang, cleanLineStarts, splitLong } from '../shared/lyrics.mjs';
-import { cleanDesign, contrast, DEFAULT_DESIGN, TEMPLATES } from '../shared/design.mjs';
-import { setWord, shiftRange, tapWord, validWords } from '../shared/timing.mjs';
+import { cleanDesign, contrast, effectColors, withColor, DEFAULT_DESIGN, TEMPLATES } from '../shared/design.mjs';
+import { introOf, setWord, shiftRange, tapWord, validWords } from '../shared/timing.mjs';
 import { switchTime, buildPages, createRenderer } from '../shared/renderer.mjs';
 
 const mk = (...s) => s.map(([start, end]) => ({ text: 'x', start, end, score: 1 }));
@@ -36,6 +36,14 @@ test('Design wird bereinigt, Templates bleiben unveraendert und lesbar', () => {
     assert.deepEqual(cleanDesign(x.design), x.design, x.id);
     assert.ok(contrast(x.design.sung, x.design.unsung) >= 1.25, x.id);
   }
+});
+test('Effekte wechseln die Farbe mit, ohne ihr Aussehen zu aendern', () => {
+  for (const x of TEMPLATES) assert.equal(effectColors(x.design), x.design, x.id);
+  const sea = TEMPLATES.find(x => x.id === 'meer').design, black = DEFAULT_DESIGN;
+  assert.equal(effectColors({ ...black, sung: '#389fff' }).accent, '#389fff'); // alte Projekte: accent blieb gelb
+  assert.deepEqual(withColor(black, 'sung', '#389fff'), { ...black, sung: '#389fff', accent: '#389fff' });
+  assert.deepEqual(withColor(black, 'bg', '#102030').background, ['#102030', '#102030', '#102030']);
+  assert.deepEqual(withColor(sea, 'sung', '#389fff').background, [sea.background[0], sea.background[1], '#389fff']);
 });
 test('Zeitaenderungen halten die Reihenfolge', () => {
   let w = mk([0, 1], [1, 2], [2, 3]);
@@ -98,6 +106,18 @@ test('Zweitstimme steht gleichzeitig mit dem Hauptgesang im Bild', () => {
     assert.ok(at(6.2).get('haupt0 haupt1') > 0.5 && at(6.2).get('echo0 echo1') > 0.5, `${layout} ${position}`);
     assert.ok(!at(8).get('echo0 echo1'));
   }
+});
+test('Vorspann: Titel steht ab dem ersten Bild, der Text kommt rechtzeitig vor dem Einsatz', () => {
+  const draw = createRenderer(() => ({ width: 320, height: 180, getContext: () => fakeCanvas().ctx }));
+  for (const start of [0, 0.5, 2, 8, 20]) {
+    const words = mk([start, start + 1]).map(w => ({ ...w, text: 'zeile' })), p = { words, lineStarts: [0], duration: 60, title: 'Titel', artist: 'Band', design: DEFAULT_DESIGN };
+    const at = (t, q = p) => { const { ctx, seen } = fakeCanvas(); draw(ctx, 1920, 1080, t, q); return seen; };
+    assert.equal(introOf(p), 4);
+    for (const t of [-4, -2.1]) assert.ok(at(t).get('Titel') > 0.9 && at(t).get('Band') > 0.8 && !at(t).get('zeile'), `${start} ${t}`);
+    assert.ok(at(start - 1.5).get('zeile') > 0.9 && !at(start - 1.5).get('Titel'), `${start}`);
+    assert.equal(introOf({ ...p, intro: false }), 0);
+  }
+  assert.equal(introOf({ title: '' }), 0);
 });
 test('Jeder sichtbare Text hat eine englische Fassung', () => {
   const read = dir => readdirSync(dir, { withFileTypes: true }).flatMap(f => f.isDirectory() ? read(path.join(dir, f.name)) : [readFileSync(path.join(dir, f.name), 'utf8')]);

@@ -10,7 +10,8 @@ Free, open source karaoke video maker. Add a song and its lyrics, and get a vide
 
 - Removes the vocals and times every word automatically, even in fast rap. Screamed or overlapping vocals may need a few manual corrections.
 - Ten templates, three text layouts, free choice of position, font and colours
-- Cue line before each entry, countdown dots in long breaks
+- Title card with song and artist before the music starts, can be switched off
+- Moving cursor before each entry, countdown dots in long breaks
 - Second voice: ad-libs in brackets run at the same time as the lead
 - Editor with timeline, tap-along timing and undo
 - Exports MP4 in 1080p at 30 fps

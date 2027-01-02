@@ -1,7 +1,7 @@
 // Zeichnet ein Einzelbild. Laeuft identisch im Browser (Vorschau) und in Node
 // (Video) und haengt nur von t und dem Projekt ab.
-import { luminance } from './design.mjs';
-import { buildLines } from './timing.mjs';
+import { effectColors, luminance } from './design.mjs';
+import { buildLines, introOf } from './timing.mjs';
 
 const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -105,6 +105,7 @@ const MOTIF = {
 
 function background(ctx, w, h, t, d, lv, soft) {
   if (d.motif === 'plain') { ctx.fillStyle = d.background[0]; ctx.fillRect(0, 0, w, h); return; }
+  d = effectColors(d);
   // Weiche Verlaeufe klein rechnen und hochskalieren: gleiches Bild, viel schneller.
   const s = soft.getContext('2d'), sw = soft.width, sh = soft.height;
   const g = s.createLinearGradient(0, 0, sw * 0.4, sh);
@@ -139,7 +140,7 @@ function fit(ctx, d, text, px, max) {
   return px;
 }
 
-const MARGIN = 0.1; // Rand links und rechts, dort laeuft auch die Einsatzlinie
+const MARGIN = 0.1; // Rand links und rechts, dort laeuft auch der Einsatz-Cursor
 
 function drawLine(ctx, w, y, line, words, t, d, size, alpha) {
   const list = words.slice(line.from, line.to);
@@ -198,12 +199,15 @@ function drawLine(ctx, w, y, line, words, t, d, size, alpha) {
 }
 
 const LEAD = 0.25; // so lange vor dem ersten Wort steht eine Zeile spaetestens fertig da
-const PAUSE = 3, LONG_PAUSE = 6; // Sekunden: ab wann Einsatzlinie bzw. drei Punkte kommen
+const PAUSE = 3, LONG_PAUSE = 6; // Sekunden: ab wann Einsatz-Cursor bzw. drei Punkte kommen
+
+// Ende der Zeile davor; vor der ersten Zeile der Anfang des Videos (lines.intro: Laenge des Vorspanns)
+const endBefore = (lines, i) => i ? lines[i - 1].end : -(lines.intro || 0);
 
 // Ab wann gehoert der Bildschirm Zeile i?
 export function switchTime(lines, i) {
   const start = lines[i].start;
-  if (i === 0) return start - (start >= 10 ? 7 : Math.min(3.2, start * 0.5));
+  if (i === 0) return start - (start >= 10 ? 7 : Math.min(3.2, (start - endBefore(lines, 0)) * 0.5));
   const prevEnd = lines[i - 1].end;
   if (start - prevEnd > PAUSE) return Math.min(prevEnd + 0.8, start - 0.6);
   // Bei schnellem Text schon wechseln, waehrend das letzte Wort noch laeuft
@@ -225,19 +229,23 @@ export function buildPages(lines, max = 4) {
   return pages;
 }
 
-// Einsatzhilfe vor einer Zeile: Linie laeuft auf das erste Wort zu, bei langen Pausen zaehlen Punkte mit.
+// Einsatzhilfe vor einer Zeile: Cursor wandert auf das erste Wort zu, bei langen Pausen zaehlen Punkte mit.
 function cue(ctx, w, h, t, d, lines, i, y, box, alpha, dotsY) {
-  const start = lines[i].start, before = i ? lines[i - 1].end : 0, gap = start - before, left = start - t;
-  if (left <= 0 || gap < PAUSE) return;
+  const start = lines[i].start, before = endBefore(lines, i), gap = start - before, left = start - t;
+  if (left <= -0.15 || gap < PAUSE) return;
   if (left < 3) {
-    const end = box.left - box.px * 0.32, room = Math.min(h * 0.24, end - w * 0.025);
-    ctx.lineCap = 'round'; ctx.lineWidth = Math.max(3, h * 0.011);
-    ctx.strokeStyle = rgba(d.unsung, alpha * 0.22);
-    ctx.beginPath(); ctx.moveTo(end - room, y); ctx.lineTo(end, y); ctx.stroke();
-    ctx.strokeStyle = rgba(d.sung, alpha * clamp((3 - left) * 4));
-    ctx.beginPath(); ctx.moveTo(end - room, y); ctx.lineTo(end - room * (left / 3), y); ctx.stroke();
+    // Gleichmaessiges Tempo, damit man den Einsatz kommen sieht; am Wort angekommen blendet er kurz aus
+    const end = box.left - box.px * 0.12, room = Math.min(h * 0.18, end - w * 0.02);
+    const x = end - room * Math.max(0, left) / 3, a = alpha * clamp((3 - left) * 3) * clamp(1 + left / 0.15);
+    const bar = (width, color) => { ctx.lineWidth = width; ctx.strokeStyle = color; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke(); };
+    // So hoch wie die Grossbuchstaben; die Schrift ist von drawLine noch eingestellt, die runden Enden zaehlen mit
+    const thick = Math.max(3, h * 0.01), m = ctx.measureText('H');
+    const top = y - m.actualBoundingBoxAscent + thick / 2, bottom = y + m.actualBoundingBoxDescent - thick / 2;
+    ctx.lineCap = 'round';
+    if (d.outline) bar(thick * 2, `rgba(0,0,0,${a.toFixed(3)})`);
+    bar(thick, rgba(d.sung, a));
   }
-  if (gap >= LONG_PAUSE) {
+  if (gap >= LONG_PAUSE && left > 0) {
     const from = switchTime(lines, i), done = clamp((t - from) / (start - from)) * 3;
     const r = h * 0.016, cy = dotsY;
     for (let k = 0; k < 3; k++) {
@@ -272,13 +280,13 @@ export function createRenderer(makeCanvas) {
   draw.background = (ctx, w, h, t, d, lv = 0.4) => background(ctx, w, h, t, d, lv, soft);
   return draw;
   function draw(ctx, w, h, t, p) {
-    const d = p.design, lv = levelAt(p.levels, t);
+    const d = p.design, lv = levelAt(p.levels, t), intro = introOf(p);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
-    background(ctx, w, h, t, d, lv, soft);
+    background(ctx, w, h, t + intro, d, lv, soft);
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
 
-    const lines = buildLines(p.words, p.lineStarts);
+    const lines = Object.assign(buildLines(p.words, p.lineStarts), { intro });
     let cur = -1;
     while (cur + 1 < lines.length && t >= switchTime(lines, cur + 1)) cur++;
     const into = cur < 0 ? 0 : ease((t - switchTime(lines, cur)) / LEAD);
@@ -292,7 +300,7 @@ export function createRenderer(makeCanvas) {
       if (d.layout === 'scroll') {
         const pos = cur - 1 + into, size = h * 0.09, gap = h * 0.17;
         const cy = d.position === 'top' ? h * 0.28 : d.position === 'bottom' ? h * 0.7 : h * 0.46;
-        const pause = lines[cur].start - (cur ? lines[cur - 1].end : 0) >= LONG_PAUSE && t < lines[cur].start;
+        const pause = lines[cur].start - endBefore(lines, cur) >= LONG_PAUSE && t < lines[cur].start;
         for (let k = Math.max(0, cur - 2); k <= Math.min(lines.length - 1, cur + 2); k++) {
           if (pause && k < cur) continue; // Platz fuer die drei Punkte
           const dist = k - pos, ad = Math.abs(dist), y = cy + dist * gap;
@@ -351,8 +359,9 @@ export function createRenderer(makeCanvas) {
     }
     drawEcho(ctx, w, h, t, p);
     const first = lines[0].start;
-    if (first >= 3 && p.title && cur <= 0) {
-      const a = (1 - (cur < 0 ? 0 : into)) * ease(t / 0.6);
+    if (p.title && (intro || first >= 3) && cur <= 0) {
+      // Mit Vorspann steht der Titel ab dem ersten Bild da, das ist dann auch das Vorschaubild der Datei
+      const a = (1 - (cur < 0 ? 0 : into)) * (intro ? 1 : ease(t / 0.6));
       ctx.textAlign = 'center';
       ctx.fillStyle = rgba(d.sung, a);
       fit(ctx, d, show(d, p.title), h * 0.13, w * 0.86);

@@ -32,6 +32,7 @@ export const EN = {
   'Neu rendern': 'Render again', 'Video rendern': 'Render video', 'Abbrechen': 'Cancel', 'Rendern fehlgeschlagen: {0}': 'Rendering failed: {0}',
   'Das hat nicht geklappt': 'That did not work', 'Nochmal versuchen': 'Try again', 'Anderen Song hochladen': 'Upload another song', 'Zu diesem Song fehlt die Audiodatei. Bitte lege ihn neu an.': 'The audio file for this song is missing. Please add the song again.',
   'Vorschau, klicken für Wiedergabe': 'Preview, click to play', 'Look': 'Look', 'Text': 'Text', 'Hintergrund': 'Background', 'Schrift': 'Font', 'Gesungen': 'Sung', 'Originalgesang im Video': 'Original vocals in the video',
+  'Titel am Anfang zeigen': 'Show title at the start',
   'Zweitstimme': 'Second voice', 'Zeitleiste': 'Timeline', 'Zeitleiste mit Wörtern': 'Timeline with words', 'Leertaste, sobald „{0}“ beginnt': 'Press space when “{0}” starts', 'Jetzt': 'Now', 'Fertig': 'Done', 'Pause': 'Pause', 'Abspielen': 'Play',
   'Ausgewähltes Wort': 'Selected word', 'Mit Zeile davor verbinden': 'Join with line above', 'Zeile umbrechen': 'Break line here', 'Zeile': 'Line', 'Alles': 'All',
   '{0} 50 ms früher': '{0} 50 ms earlier', '{0} 50 ms später': '{0} 50 ms later', '50 ms früher': '50 ms earlier', '50 ms später': '50 ms later',

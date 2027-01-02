@@ -16,6 +16,9 @@ export default defineEventHandler(async (event) => {
   if (b.lineStarts) p.lineStarts = cleanLineStarts(b.lineStarts, p.words.length, p.lineStarts)
   if (b.design) p.design = cleanDesign(b.design, p.design)
   if (Number.isFinite(b.guide)) p.guide = Math.min(1, Math.max(0, b.guide))
+  if (typeof b.title === 'string' && b.title.trim()) p.title = b.title.trim().slice(0, 120)
+  if (typeof b.artist === 'string') p.artist = b.artist.trim().slice(0, 120)
+  if (typeof b.intro === 'boolean') p.intro = b.intro
   p.rev++
   save(p)
   return { rev: p.rev }
