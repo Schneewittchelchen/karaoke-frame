@@ -75,7 +75,14 @@ async function start() {
 }
 
 const getColor = (k: string) => k === 'bg' ? p.value.design.background[0] : p.value.design[k]
-const setColor = (k: string, v: string) => edit(() => { k === 'bg' ? p.value.design.background = [v, ...p.value.design.background.slice(1)] : p.value.design[k] = v })
+// Farbe gilt schon beim Ziehen: Jedes Neuzeichnen setzt das Feld sonst auf die alte Farbe zurueck. Pro Auswahl ein Rueckgaengig-Schritt
+let picking = false
+function setColor(k: string, v: string) {
+  if (!picking) { snapshot(); picking = true }
+  if (k === 'bg') p.value.design.background = [v, ...p.value.design.background.slice(1)]
+  else p.value.design[k] = v
+  changed()
+}
 function snapshot() {
   history.value.push(JSON.stringify({ words: p.value.words, echo: p.value.echo, lineStarts: p.value.lineStarts, design: p.value.design }))
   if (history.value.length > 50) history.value.shift()
@@ -247,7 +254,7 @@ onBeforeUnmount(() => {
             <select class="select w-full text-base" :style="{ fontFamily: p.design.font }" :value="p.design.font" :aria-label="t('Schrift')" @change="edit(() => p.design.font = ($event.target as HTMLSelectElement).value)"><option v-for="f in FONTS" :key="f">{{ f }}</option></select>
             <div class="flex justify-between">
               <label v-for="c in [['unsung', 'Text'], ['sung', 'Gesungen'], ['bg', 'Hintergrund']]" :key="c[0]" class="flex cursor-pointer items-center gap-2">
-                <span class="relative size-7 overflow-hidden rounded-full ring-2 ring-white/25" :style="{ background: getColor(c[0]!) }"><input type="color" class="absolute inset-0 size-full cursor-pointer opacity-0" :value="getColor(c[0]!)" @change="setColor(c[0]!, ($event.target as HTMLInputElement).value)"></span>{{ t(c[1]) }}</label>
+                <span class="relative size-7 overflow-hidden rounded-full ring-2 ring-white/25" :style="{ background: getColor(c[0]!) }"><input type="color" class="absolute inset-0 size-full cursor-pointer opacity-0" :value="getColor(c[0]!)" @click="picking = false" @input="setColor(c[0]!, ($event.target as HTMLInputElement).value)"></span>{{ t(c[1]) }}</label>
             </div>
             <label><span class="flex justify-between"><span>{{ t('Originalgesang im Video') }}</span><span class="tabular-nums">{{ Math.round(p.guide * 100) }} %</span></span>
               <input v-model.number="p.guide" type="range" class="range range-primary range-xs mt-3 w-full" min="0" max="1" step="0.05" :disabled="tap !== null" @input="player.setGuide(p.guide); changed()"></label>
